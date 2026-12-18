@@ -49,6 +49,7 @@
     }
     .header-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
     .chip-btn {
+      position: relative;
       padding: 7px 10px;
       border-radius: 10px;
       font-size: 12px;
@@ -59,9 +60,25 @@
       color: #d1d5db;
       white-space: nowrap;
     }
+    .chip-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .chip-json { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.45); color: #4ade80; }
     .chip-sync { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.45); color: #60a5fa; }
     .chip-push { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.45); color: #c084fc; }
+    .chip-undo { background: rgba(234,179,8,0.14); border-color: rgba(234,179,8,0.4); color: #facc15; }
+
+    /* خاڵی سووری گۆڕانکاریی پاشەکەوتنەکراو */
+    .unsaved-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #050507;
+      display: none;
+    }
+    .unsaved-dot.show { display: block; }
 
     .content { padding: 14px; padding-bottom: 50px; flex: 1; }
 
@@ -82,7 +99,6 @@
     .stat-val { font-size: 20px; font-weight: 800; color: #4ade80; }
     .stat-lbl { font-size: 11px; color: #9ca3af; margin-top: 2px; }
 
-    /* گەڕان و فلتەر */
     .search-box {
       width: 100%;
       background: #0f1014;
@@ -126,10 +142,15 @@
       background: rgba(34,197,94,0.14);
       border: 1px solid #22c55e;
       color: #4ade80;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+    .btn-bulk {
+      background: rgba(59,130,246,0.14);
+      border-color: #3b82f6;
+      color: #60a5fa;
     }
 
     .card {
@@ -139,12 +160,7 @@
       padding: 13px;
       margin-bottom: 11px;
     }
-    .card-main {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
+    .card-main { display: flex; align-items: center; gap: 12px; cursor: pointer; }
     .icon-circle {
       width: 46px;
       height: 46px;
@@ -179,6 +195,7 @@
       cursor: pointer;
     }
     .act-edit { background: rgba(59,130,246,0.14); color: #60a5fa; border-color: rgba(59,130,246,0.28); }
+    .act-prev { background: rgba(34,197,94,0.14); color: #4ade80; border-color: rgba(34,197,94,0.28); }
     .act-dup { background: rgba(234,179,8,0.14); color: #facc15; border-color: rgba(234,179,8,0.28); }
     .act-move { background: rgba(168,85,247,0.14); color: #c084fc; border-color: rgba(168,85,247,0.28); }
     .act-del { background: rgba(239,68,68,0.14); color: #f87171; border-color: rgba(239,68,68,0.28); margin-right: auto; }
@@ -211,12 +228,71 @@
       text-align: center;
     }
     .img-preview-box img { max-width: 100%; max-height: 180px; border-radius: 8px; object-fit: contain; }
+    .img-err { color: #f87171; font-size: 12px; display: none; margin-top: 4px; }
+
+    /* ڕیزی لینکی وێنە بە چاککردنی LTR */
+    .url-row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 8px; direction: ltr; }
+    .url-row .input {
+      margin-bottom: 0;
+      flex: 1;
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: plaintext;
+    }
+    .url-clear {
+      width: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(239,68,68,0.35);
+      background: rgba(239,68,68,0.12);
+      color: #f87171;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .upload-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px dashed rgba(59,130,246,0.6);
+      background: rgba(59,130,246,0.1);
+      color: #60a5fa;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    /* ستایلی پێشبینینی خوێندکار (Live Preview) */
+    .preview-qbox {
+      background: #0f1014;
+      padding: 18px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(34,197,94,0.35);
+    }
+    .preview-qtext { font-size: 18px; font-weight: 700; line-height: 1.6; margin-bottom: 10px; }
+    .preview-opt {
+      display: flex;
+      align-items: center;
+      background: #0f1014;
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+    }
+    .preview-opt.correct { background: rgba(34,197,94,0.14); border-color: #22c55e; color: #4ade80; font-weight: 700; }
+    .preview-badge {
+      width: 30px; height: 30px; border-radius: 15px;
+      background: #1a1b24; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; margin-left: 10px; flex-shrink: 0;
+    }
+    .preview-opt.correct .preview-badge { background: #22c55e; color: #050507; }
 
     /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.8);
+      background: rgba(0,0,0,0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -262,7 +338,7 @@
     .textarea { min-height: 80px; resize: vertical; }
     .json-area {
       width: 100%;
-      min-height: 290px;
+      min-height: 270px;
       background: #0a0b0e;
       color: #4ade80;
       border: 1px solid rgba(255,255,255,0.14);
@@ -278,16 +354,9 @@
     .opt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
     .opt-row .input { margin-bottom: 0; flex: 1; }
     .correct-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 18px;
+      width: 36px; height: 36px; border-radius: 18px;
       border: 1px solid rgba(255,255,255,0.2);
-      background: #1a1b24;
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      flex-shrink: 0;
+      background: #1a1b24; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; flex-shrink: 0;
     }
     .correct-btn.active { background: #22c55e; border-color: #22c55e; color: #050507; }
 
@@ -296,33 +365,17 @@
     .color-dot.active { border-color: #fff; }
 
     .btn-save {
-      width: 100%;
-      padding: 13px;
-      border-radius: 14px;
-      border: none;
-      background: #22c55e;
-      color: #050507;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 6px;
+      width: 100%; padding: 13px; border-radius: 14px; border: none;
+      background: #22c55e; color: #050507; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 6px;
     }
     .btn-purple { background: #a855f7; color: #fff; }
-    .btn-blue { background: #3b82f6; color: #fff; }
     .btn-cancel {
-      width: 100%;
-      padding: 11px;
-      background: transparent;
-      border: none;
-      color: #9ca3af;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 4px;
+      width: 100%; padding: 11px; background: transparent; border: none;
+      color: #9ca3af; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px;
     }
     .row-2 { display: flex; gap: 8px; margin-bottom: 10px; }
     .row-2 > * { flex: 1; margin: 0; }
-    .hint { font-size: 12px; color: #9ca3af; line-height: 1.6; margin-bottom: 10px; }
+    .hint { font-size: 12px; color: #9ca3af; line-height: 1.65; margin-bottom: 10px; background: rgba(255,255,255,0.04); padding: 10px; border-radius: 10px; }
 
     .toast {
       position: fixed;
@@ -346,7 +399,7 @@
   <div id="app" class="app"></div>
   <div id="toast" class="toast"></div>
 
-  <!-- مۆداڵی بەند (زیادکردن / دەستکاری) -->
+  <!-- مۆداڵی بەند -->
   <div id="chapterModal" class="modal-bg">
     <div class="modal-box">
       <div id="chModalTitle" class="modal-title">زیادکردنی بەندی نوێ</div>
@@ -359,7 +412,7 @@
     </div>
   </div>
 
-  <!-- مۆداڵی کەرت (زیادکردن / دەستکاری) -->
+  <!-- مۆداڵی کەرت -->
   <div id="sectionModal" class="modal-bg">
     <div class="modal-box">
       <div id="secModalTitle" class="modal-title">زیادکردنی کەرتی نوێ</div>
@@ -375,16 +428,37 @@
       <div class="header">
         <button class="chip-btn" onclick="closeModal('questionModal')">داخستن</button>
         <div id="qModalTitle" class="header-title">پرسیاری نوێ</div>
-        <div style="width:54px"></div>
+        <button class="chip-btn chip-json" onclick="previewCurrentForm()">پێشبینین</button>
       </div>
       <div class="content">
         <label class="label">دەقی پرسیار:</label>
         <textarea id="qText" class="textarea" placeholder="پرسیارەکە لێرە بنووسە..."></textarea>
 
-        <label class="label">لینکی وێنە (ئارەزوومەندانە):</label>
-        <input id="qImage" class="input" style="direction:ltr; text-align:left" placeholder="https://example.com/image.jpg" oninput="updateImagePreview()" />
+        <label class="label">وێنەی پرسیار (ئارەزوومەندانە):</label>
+        <div class="url-row">
+          <input
+            id="qImage"
+            type="url"
+            inputmode="url"
+            class="input"
+            dir="ltr"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="https://example.com/image.jpg"
+            oninput="updateImagePreview()"
+          />
+          <button type="button" class="url-clear" title="پاککردنەوە" onclick="clearImageUrl()">✕</button>
+        </div>
+        <input id="imgFileInput" type="file" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+        <button type="button" id="uploadImgBtn" class="upload-btn" onclick="document.getElementById('imgFileInput').click()">
+          📤 بارکردنی وێنە ڕاستەوخۆ لە مۆبایل بۆ GitHub
+        </button>
+
         <div id="imgPreviewBox" class="img-preview-box">
-          <img id="imgPreview" src="" alt="پێشبینینی وێنە" />
+          <img id="imgPreview" src="" alt="پێشبینینی وێنە" onerror="showImgErr(true)" onload="showImgErr(false)" />
+          <div id="imgErrMsg" class="img-err">⚠️ ئەم لینکە وێنە نادات یان هەڵەیە</div>
         </div>
 
         <label class="label">هەڵبژاردەکان (دەست بنێ لە بازنەی وەڵامە ڕاستەکە):</label>
@@ -394,6 +468,36 @@
         <textarea id="qExplanation" class="textarea" placeholder="بۆچی وەڵامەکانی تر هەڵەن..."></textarea>
 
         <button class="btn-save" onclick="saveQuestion()">پاشەکەوتکردنی پرسیار</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مۆداڵی پێشبینینی خوێندکار (Live Preview) -->
+  <div id="previewModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">پێشبینینی شاشەی خوێندکار</div>
+      <div id="previewContent"></div>
+      <button class="btn-cancel" onclick="closeModal('previewModal')">داخستن</button>
+    </div>
+  </div>
+
+  <!-- مۆداڵی هاوردەکردنی بەکۆمەڵ (Bulk Import) -->
+  <div id="bulkModal" class="modal-bg modal-full">
+    <div class="modal-box">
+      <div class="header">
+        <button class="chip-btn" onclick="closeModal('bulkModal')">داخستن</button>
+        <div class="header-title">هاوردەکردنی بەکۆمەڵ</div>
+        <div style="width:54px"></div>
+      </div>
+      <div class="content">
+        <div class="hint">
+          هەر پرسیارێک لە دێڕێکدا بنووسە و بە هێمای <b>|</b> جیایان بکەرەوە:<br>
+          <span style="direction:ltr; display:inline-block; color:#4ade80; font-size:11px; margin-top:4px">
+            دەقی پرسیار | أ | ب | ج | د | ژمارەی ڕاست (1-4) | ڕوونکردنەوە
+          </span>
+        </div>
+        <textarea id="bulkInput" class="textarea" style="min-height:220px" placeholder="نموونە:&#10;دڵ چەند ژووری هەیە؟ | ٢ | ٣ | ٤ | ٥ | 3 | دڵی مرۆڤ لە ٤ ژوور پێکدێت."></textarea>
+        <button class="btn-save" onclick="applyBulkImport()">هاوردەکردنی هەموو پرسیارەکان</button>
       </div>
     </div>
   </div>
@@ -416,11 +520,10 @@
     <div class="modal-box">
       <div class="modal-title">ناردنی ڕاستەوخۆ بۆ GitHub</div>
       <div class="hint">
-        ئەم بەشە `data.json` ڕاستەوخۆ لە ڕیپۆزیتۆری <b>rebin-coder/biology-quiz</b> نوێ دەکاتەوە بێ Copy/Paste.<br>
-        تەنها یەکجار GitHub Personal Access Token (بە دەسەڵاتی Contents: Read &amp; Write) دابنێ.
+        `data.json` ڕاستەوخۆ لە ڕیپۆزیتۆری <b>rebin-coder/biology-quiz</b> نوێ دەکاتەوە.
       </div>
       <label class="label">GitHub Token:</label>
-      <input id="ghTokenInput" class="input" type="password" style="direction:ltr; text-align:left" placeholder="ghp_xxxxxxxxxxxx" />
+      <input id="ghTokenInput" class="input" type="password" dir="ltr" style="text-align:left" placeholder="github_pat_xxxx" />
       <label class="label">پەیامی Commit:</label>
       <input id="ghCommitMsg" class="input" value="Update data.json via Admin" />
       <button id="ghPushBtn" class="btn-save btn-purple" onclick="pushToGithub()">ناردن و پاشەکەوتکردن لە GitHub</button>
@@ -442,10 +545,9 @@
       <div class="content">
         <label class="label">لینکی GitHub Raw JSON:</label>
         <div class="row-2" style="margin-bottom:12px">
-          <input id="githubUrlInput" class="input" style="direction:ltr; text-align:left; flex:3" />
+          <input id="githubUrlInput" class="input" dir="ltr" style="text-align:left; flex:3" />
           <button class="chip-btn chip-sync" style="flex:1" onclick="loadFromGithub()">هێنان</button>
         </div>
-
         <label class="label">دەستکاریکردنی ڕاستەوخۆی JSON:</label>
         <textarea id="rawJsonArea" class="json-area" spellcheck="false"></textarea>
         <button class="btn-save" onclick="applyRawJson()">پاشەکەوتکردنی گۆڕانکارییەکان</button>
@@ -470,6 +572,9 @@
     ];
 
     let data = [];
+    let historyStack = []; // بۆ Undo
+    let hasUnsavedChanges = false; // بۆ Unsaved Badge
+
     let selectedChapterId = null;
     let selectedSectionId = null;
     let selectedColorIdx = 0;
@@ -481,7 +586,20 @@
     let qCorrectIdx = 0;
 
     let searchQuery = '';
-    let filterMode = 'all'; // 'all' | 'withImage' | 'noExp'
+    let filterMode = 'all';
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify(data));
+      if (historyStack.length > 20) historyStack.shift();
+      hasUnsavedChanges = true;
+    }
+
+    function undoLastAction() {
+      if (historyStack.length === 0) return;
+      data = JSON.parse(historyStack.pop());
+      render();
+      showToast('گەڕایەوە بۆ هەنگاوی پێشوو ↶');
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -504,12 +622,142 @@
       return ch ? (ch.sections || []).find((s) => s.id === selectedSectionId) : null;
     }
 
+    // چاککردنی لینکی وێنە و پێشبینین
+    function clearImageUrl() {
+      document.getElementById('qImage').value = '';
+      updateImagePreview();
+    }
+
+    function showImgErr(show) {
+      document.getElementById('imgErrMsg').style.display = show ? 'block' : 'none';
+    }
+
     function updateImagePreview() {
       const url = document.getElementById('qImage').value.trim();
       const box = document.getElementById('imgPreviewBox');
       const img = document.getElementById('imgPreview');
+      showImgErr(false);
       if (url) { img.src = url; box.style.display = 'block'; }
       else { img.src = ''; box.style.display = 'none'; }
+    }
+
+    // بارکردنی وێنە ڕاستەوخۆ بۆ GitHub
+    async function handleImageUpload(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        alert('تکایە سەرەتا دوگمەی GitHub دابگرە و Tokenـەکەت پاشەکەوت بکە.');
+        return;
+      }
+
+      const btn = document.getElementById('uploadImgBtn');
+      btn.disabled = true;
+      btn.textContent = 'خەریکی بارکردنی وێنەکەیە...';
+
+      try {
+        const base64Content = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const fileName = `img-${Date.now()}.${ext}`;
+        const path = `images/${fileName}`;
+        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`;
+
+        const res = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: `Upload image ${fileName}`,
+            content: base64Content,
+            branch: 'main',
+          }),
+        });
+
+        if (!res.ok) throw new Error('نەتوانرا وێنەکە باربکرێت');
+        const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/${path}`;
+        document.getElementById('qImage').value = rawUrl;
+        updateImagePreview();
+        showToast('وێنەکە بارکرا ✓');
+      } catch (e) {
+        alert('هەڵە: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📤 بارکردنی وێنە ڕاستەوخۆ لە مۆبایل بۆ GitHub';
+      }
+    }
+
+    // پێشبینینی پرسیار وەک خوێندکار
+    function renderPreviewObj(q) {
+      const imgHtml = q.image
+        ? `<img src="${escapeHtml(q.image)}" style="width:100%; max-height:190px; object-fit:contain; border-radius:10px; margin-top:8px; background:#050507" />`
+        : '';
+      const optsHtml = (q.options || []).map((opt, idx) => `
+        <div class="preview-opt ${idx === q.correctIndex ? 'correct' : ''}">
+          <div class="preview-badge">${OPTION_LABELS[idx] || idx + 1}</div>
+          <div>${escapeHtml(opt || '...')}</div>
+        </div>`).join('');
+      const expHtml = q.explanation
+        ? `<div style="margin-top:10px; padding:10px; border-radius:12px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); font-size:13px; color:#e5e7eb">💡 ${escapeHtml(q.explanation)}</div>`
+        : '';
+      document.getElementById('previewContent').innerHTML = `
+        <div class="preview-qbox">
+          <div class="preview-qtext">${escapeHtml(q.question || '...')}</div>
+          ${imgHtml}
+        </div>
+        ${optsHtml}
+        ${expHtml}`;
+      openModal('previewModal');
+    }
+
+    function previewQuestion(idx) {
+      renderPreviewObj(getSection().questions[idx]);
+    }
+
+    function previewCurrentForm() {
+      renderPreviewObj({
+        question: document.getElementById('qText').value.trim(),
+        image: document.getElementById('qImage').value.trim(),
+        options: [0, 1, 2, 3].map((i) => document.getElementById('qOpt' + i).value.trim()),
+        correctIndex: qCorrectIdx,
+        explanation: document.getElementById('qExplanation').value.trim(),
+      });
+    }
+
+    // هاوردەکردنی بەکۆمەڵ (Bulk Import)
+    function applyBulkImport() {
+      const raw = document.getElementById('bulkInput').value.trim();
+      if (!raw) return alert('هیچ دەقێک نەنووسراوە');
+      const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
+      const added = [];
+      for (const line of lines) {
+        const parts = line.split('|').map((p) => p.trim());
+        if (parts.length < 6) continue;
+        const question = parts[0];
+        const options = [parts[1], parts[2], parts[3], parts[4]];
+        const correctIdx = Math.min(3, Math.max(0, (parseInt(parts[5], 10) || 1) - 1));
+        const explanation = parts[6] || '';
+        added.push({ question, options, correctIndex: correctIdx, explanation });
+      }
+      if (added.length === 0) return alert('هیچ دێڕێکی دروست نەدۆزرایەوە. دڵنیابە بە | جیاکراونەتەوە.');
+      pushHistory();
+      const sec = getSection();
+      sec.questions = sec.questions || [];
+      sec.questions.push(...added);
+      document.getElementById('bulkInput').value = '';
+      closeModal('bulkModal');
+      render();
+      showToast(`${added.length} پرسیار زیاد کرا ✓`);
     }
 
     async function loadFromGithub() {
@@ -520,6 +768,8 @@
         const json = await res.json();
         if (!Array.isArray(json)) throw new Error('فایلەکە دەبێت لیست بێت [ ... ]');
         data = json;
+        historyStack = [];
+        hasUnsavedChanges = false;
         const area = document.getElementById('rawJsonArea');
         if (area) area.value = JSON.stringify(data, null, 2);
         render();
@@ -534,9 +784,7 @@
       openModal('githubModal');
     }
 
-    function utf8ToBase64(str) {
-      return btoa(unescape(encodeURIComponent(str)));
-    }
+    function utf8ToBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
 
     async function pushToGithub() {
       const token = document.getElementById('ghTokenInput').value.trim();
@@ -550,22 +798,14 @@
 
       try {
         const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
-        const headers = {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-        };
+        const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
 
         let sha = null;
         const getRes = await fetch(apiUrl, { headers });
-        if (getRes.ok) {
-          const info = await getRes.json();
-          sha = info.sha;
-        } else if (getRes.status !== 404) {
-          throw new Error('نەتوانرا پەیوەندی بە GitHub بکرێت. دڵنیابە Tokenـەکە ڕاستە.');
-        }
+        if (getRes.ok) { sha = (await getRes.json()).sha; }
+        else if (getRes.status !== 404) throw new Error('نەتوانرا پەیوەندی بە GitHub بکرێت.');
 
-        const content = utf8ToBase64(JSON.stringify(data, null, 2));
-        const body = { message, content, branch: 'main' };
+        const body = { message, content: utf8ToBase64(JSON.stringify(data, null, 2)), branch: 'main' };
         if (sha) body.sha = sha;
 
         const putRes = await fetch(apiUrl, {
@@ -579,7 +819,9 @@
           throw new Error(err.message || 'هەڵە لە نوێکردنەوەی data.json');
         }
 
+        hasUnsavedChanges = false;
         closeModal('githubModal');
+        render();
         showToast('بە سەرکەوتوویی نێردرا بۆ GitHub ✓');
       } catch (e) {
         alert('هەڵە: ' + e.message);
@@ -599,6 +841,7 @@
       try {
         const parsed = JSON.parse(document.getElementById('rawJsonArea').value);
         if (!Array.isArray(parsed)) throw new Error('دەبێت JSONـەکە بە [ دەست پێبکات');
+        pushHistory();
         data = parsed;
         closeModal('jsonModal');
         render();
@@ -621,22 +864,18 @@
 
     async function copyJson() {
       const text = JSON.stringify(data, null, 2);
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('کۆدی JSON کۆپی کرا ✓');
-      } catch {
+      try { await navigator.clipboard.writeText(text); }
+      catch {
         const area = document.getElementById('rawJsonArea');
-        area.value = text;
-        area.select();
-        document.execCommand('copy');
-        showToast('کۆدی JSON کۆپی کرا ✓');
+        area.value = text; area.select(); document.execCommand('copy');
       }
+      showToast('کۆدی JSON کۆپی کرا ✓');
     }
 
-    // ڕیزکردنەوە (Move Up / Down)
     function moveItem(arr, index, dir) {
       const target = index + dir;
       if (target < 0 || target >= arr.length) return;
+      pushHistory();
       [arr[index], arr[target]] = [arr[target], arr[index]];
       render();
     }
@@ -663,29 +902,15 @@
     function saveChapter() {
       const title = document.getElementById('chTitle').value.trim();
       if (!title) return alert('ناوی بەند بنووسە');
+      pushHistory();
       const color = COLOR_PRESETS[selectedColorIdx];
       const subtitle = document.getElementById('chSubtitle').value.trim();
       const icon = document.getElementById('chIcon').value.trim() || '🧬';
-
       if (editingChapterId) {
         const ch = data.find((c) => c.id === editingChapterId);
-        if (ch) {
-          ch.title = title;
-          ch.subtitle = subtitle;
-          ch.icon = icon;
-          ch.accent = color.accent;
-          ch.iconBg = color.iconBg;
-          ch.borderColor = color.borderColor;
-        }
+        if (ch) { ch.title = title; ch.subtitle = subtitle; ch.icon = icon; ch.accent = color.accent; ch.iconBg = color.iconBg; ch.borderColor = color.borderColor; }
       } else {
-        data.push({
-          id: 'chapter-' + Date.now(),
-          title, subtitle, icon,
-          accent: color.accent,
-          iconBg: color.iconBg,
-          borderColor: color.borderColor,
-          sections: [],
-        });
+        data.push({ id: 'chapter-' + Date.now(), title, subtitle, icon, accent: color.accent, iconBg: color.iconBg, borderColor: color.borderColor, sections: [] });
       }
       closeModal('chapterModal');
       render();
@@ -694,6 +919,7 @@
 
     function deleteChapter(id) {
       if (!confirm('دڵنیایت دەتەوێت ئەم بەندە بسڕیتەوە؟')) return;
+      pushHistory();
       data = data.filter((c) => c.id !== id);
       render();
     }
@@ -711,6 +937,7 @@
     function saveSection() {
       const title = document.getElementById('secTitle').value.trim();
       if (!title) return alert('ناوی کەرت بنووسە');
+      pushHistory();
       const ch = getChapter();
       ch.sections = ch.sections || [];
       if (editingSectionId) {
@@ -726,6 +953,7 @@
 
     function deleteSection(secId) {
       if (!confirm('دڵنیایت دەتەوێت ئەم کەرتە بسڕیتەوە؟')) return;
+      pushHistory();
       const ch = getChapter();
       ch.sections = (ch.sections || []).filter((s) => s.id !== secId);
       render();
@@ -742,8 +970,7 @@
       document.getElementById('qExplanation').value = existing ? (existing.explanation || '') : '';
       updateImagePreview();
       qCorrectIdx = existing ? existing.correctIndex : 0;
-      const opts = existing ? existing.options : ['', '', '', ''];
-      renderOptionInputs(opts);
+      renderOptionInputs(existing ? existing.options : ['', '', '', '']);
       openModal('questionModal');
     }
 
@@ -766,9 +993,8 @@
       const image = document.getElementById('qImage').value.trim();
       const options = [0, 1, 2, 3].map((i) => document.getElementById('qOpt' + i).value.trim());
       const explanation = document.getElementById('qExplanation').value.trim();
-      if (!question || options.some((o) => !o)) {
-        return alert('دەقی پرسیار و هەموو ٤ هەڵبژاردەکە پڕ بکەرەوە');
-      }
+      if (!question || options.some((o) => !o)) return alert('دەقی پرسیار و هەموو ٤ هەڵبژاردەکە پڕ بکەرەوە');
+      pushHistory();
       const sec = getSection();
       sec.questions = sec.questions || [];
       const obj = { question, options, correctIndex: qCorrectIdx, explanation };
@@ -781,9 +1007,9 @@
     }
 
     function duplicateQuestion(idx) {
+      pushHistory();
       const sec = getSection();
-      const copy = JSON.parse(JSON.stringify(sec.questions[idx]));
-      sec.questions.splice(idx + 1, 0, copy);
+      sec.questions.splice(idx + 1, 0, JSON.parse(JSON.stringify(sec.questions[idx])));
       render();
       showToast('کۆپییەک دروست کرا ✓');
     }
@@ -799,9 +1025,8 @@
     function populateMoveSections() {
       const chId = document.getElementById('moveChapterSelect').value;
       const ch = data.find((c) => c.id === chId);
-      const secSel = document.getElementById('moveSectionSelect');
       const secs = (ch && ch.sections) || [];
-      secSel.innerHTML = secs.length
+      document.getElementById('moveSectionSelect').innerHTML = secs.length
         ? secs.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)}</option>`).join('')
         : '<option value="">(هیچ کەرتێک نییە)</option>';
     }
@@ -810,14 +1035,10 @@
       const targetChId = document.getElementById('moveChapterSelect').value;
       const targetSecId = document.getElementById('moveSectionSelect').value;
       if (!targetSecId) return alert('کەرتێک هەڵبژێرە');
-      if (targetChId === selectedChapterId && targetSecId === selectedSectionId) {
-        return closeModal('moveModal');
-      }
-      const fromSec = getSection();
-      const toCh = data.find((c) => c.id === targetChId);
-      const toSec = (toCh.sections || []).find((s) => s.id === targetSecId);
-      if (!toSec) return;
-      const [item] = fromSec.questions.splice(movingQIdx, 1);
+      if (targetChId === selectedChapterId && targetSecId === selectedSectionId) return closeModal('moveModal');
+      pushHistory();
+      const [item] = getSection().questions.splice(movingQIdx, 1);
+      const toSec = (data.find((c) => c.id === targetChId).sections || []).find((s) => s.id === targetSecId);
       toSec.questions = toSec.questions || [];
       toSec.questions.push(item);
       closeModal('moveModal');
@@ -827,6 +1048,7 @@
 
     function deleteQuestion(idx) {
       if (!confirm('دڵنیایت دەتەوێت ئەم پرسیارە بسڕیتەوە؟')) return;
+      pushHistory();
       getSection().questions.splice(idx, 1);
       render();
     }
@@ -840,10 +1062,7 @@
     }
 
     function getGlobalStats() {
-      let chapters = data.length;
-      let sections = 0;
-      let questions = 0;
-      let withImages = 0;
+      let chapters = data.length, sections = 0, questions = 0, withImages = 0;
       data.forEach((c) => {
         const secs = c.sections || [];
         sections += secs.length;
@@ -860,11 +1079,11 @@
       const app = document.getElementById('app');
       const ch = getChapter();
       const sec = getSection();
-
       const title = sec ? sec.title : ch ? ch.title : 'ئەدمینی زیندەوەرزانی';
+
       const rightBtn = ch
         ? `<button class="chip-btn" onclick="goBack()">گەڕانەوە ›</button>`
-        : `<button class="chip-btn chip-sync" onclick="loadFromGithub()">↻</button>`;
+        : `<button class="chip-btn chip-undo" ${historyStack.length === 0 ? 'disabled' : ''} onclick="undoLastAction()">↶</button>`;
 
       let body = '';
 
@@ -931,7 +1150,10 @@
         });
 
         const controls = `
-          <button class="add-btn" onclick="openQuestionModal(null)">+ زیادکردنی پرسیاری نوێ</button>
+          <div class="row-2">
+            <button class="add-btn" onclick="openQuestionModal(null)">+ پرسیاری نوێ</button>
+            <button class="add-btn btn-bulk" onclick="openModal('bulkModal')">📥 هاوردەکردنی بەکۆمەڵ</button>
+          </div>
           <input class="search-box" placeholder="🔍 گەڕان لە پرسیارەکان..." value="${escapeHtml(searchQuery)}" oninput="searchQuery=this.value;render()" />
           <div class="filter-row">
             <button class="filter-chip ${filterMode === 'all' ? 'active' : ''}" onclick="filterMode='all';render()">هەمووی (${allQs.length})</button>
@@ -953,6 +1175,7 @@
             <div class="card-actions">
               <button class="act-btn" onclick="moveItem(getSection().questions, ${idx}, -1)">▲</button>
               <button class="act-btn" onclick="moveItem(getSection().questions, ${idx}, 1)">▼</button>
+              <button class="act-btn act-prev" onclick="previewQuestion(${idx})">پێشبینین</button>
               <button class="act-btn act-edit" onclick="openQuestionModal(${idx})">دەستکاری</button>
               <button class="act-btn act-dup" onclick="duplicateQuestion(${idx})">کۆپی</button>
               <button class="act-btn act-move" onclick="openMoveModal(${idx})">گواستنەوە</button>
@@ -967,7 +1190,10 @@
         <div class="header">
           <div class="header-actions">
             <button class="chip-btn chip-json" onclick="openJsonEditor()">JSON</button>
-            <button class="chip-btn chip-push" onclick="openGithubModal()">GitHub</button>
+            <button class="chip-btn chip-push" onclick="openGithubModal()">
+              GitHub
+              <span class="unsaved-dot ${hasUnsavedChanges ? 'show' : ''}"></span>
+            </button>
           </div>
           <div class="header-title">${escapeHtml(title)}</div>
           ${rightBtn}
