@@ -11,33 +11,52 @@
   <meta name="theme-color" content="#050507" />
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
     html, body {
       background: #050507;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+    }
+
+    .app {
+      max-width: 600px;
+      margin: 0 auto;
+      height: 100dvh;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #050507;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .app { max-width: 600px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* سەرپەڕە */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
       border-bottom: 1px solid rgba(255,255,255,0.07);
-      position: sticky;
-      top: 0;
-      background: rgba(5,5,7,0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: #050507;
+      flex-shrink: 0;
       z-index: 20;
     }
-    .header-title { font-size: 18px; font-weight: 800; flex: 1; text-align: center; }
+    .header-title { font-size: 18px; font-weight: 800; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .back-btn {
       background: #16171f;
       color: #d1d5db;
@@ -47,11 +66,18 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .content { padding: 14px 16px 36px; flex: 1; }
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: 14px 16px 36px;
+    }
 
-    /* شریتی کاتژمێری وەزاری (Countdown) */
     .countdown-bar {
       display: flex;
       align-items: center;
@@ -66,7 +92,6 @@
     }
     .countdown-days { font-weight: 800; color: #c084fc; font-size: 15px; }
 
-    /* داشبۆردی پێشکەوتن و XP */
     .dash-card {
       background: #0f1014;
       border: 1px solid rgba(255,255,255,0.1);
@@ -100,9 +125,8 @@
     .ds-val { font-size: 18px; font-weight: 800; color: #fff; }
     .ds-lbl { font-size: 11px; color: #9ca3af; margin-top: 2px; }
     .progress-track { width: 100%; height: 8px; background: #1c1d26; border-radius: 10px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); border-radius: 10px; transition: width 0.4s ease; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); border-radius: 10px; transition: width 0.35s ease; }
 
-    /* دوگمەی بەردەوامبوون */
     .continue-card {
       display: flex;
       align-items: center;
@@ -118,7 +142,6 @@
     .continue-sub { font-size: 14px; font-weight: 700; color: #fff; }
     .continue-arrow { font-size: 18px; color: #60a5fa; font-weight: 800; }
 
-    /* دوگمە خێراکان */
     .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .quick-btn {
       background: #0f1014;
@@ -136,7 +159,6 @@
     .quick-lbl { font-size: 11px; font-weight: 700; color: #e5e7eb; }
     .quick-count { font-size: 10px; color: #9ca3af; }
 
-    /* پرسیاری ڕۆژ */
     .qod-card {
       background: linear-gradient(145deg, #11131a, #0d1512);
       border: 1px solid rgba(34,197,94,0.3);
@@ -160,12 +182,9 @@
       cursor: pointer;
       text-align: right;
     }
-    .qod-opt.correct { background: rgba(34,197,94,0.2); border-color: #22c55e; color: #4ade80; }
-    .qod-opt.wrong { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #f87171; }
 
     .section-heading { font-size: 14px; font-weight: 800; color: #9ca3af; margin-bottom: 10px; }
 
-    /* کارتی بەند و کەرت */
     .card {
       background: #0f1014;
       border: 1px solid rgba(255,255,255,0.1);
@@ -173,20 +192,15 @@
       padding: 15px;
       margin-bottom: 12px;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.12s ease;
     }
     .card:active { transform: scale(0.985); }
     .card.locked { opacity: 0.55; cursor: not-allowed; }
     .card-row { display: flex; align-items: center; gap: 13px; }
     .icon-circle {
-      width: 48px;
-      height: 48px;
-      border-radius: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      flex-shrink: 0;
+      width: 48px; height: 48px; border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
     }
     .card-body { flex: 1; min-width: 0; }
     .card-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
@@ -196,51 +210,34 @@
     .card-meta .progress-track { height: 5px; flex: 1; }
     .best-badge { font-size: 11px; font-weight: 700; color: #4ade80; white-space: nowrap; }
     .soon-badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.08);
-      color: #9ca3af;
+      font-size: 10px; font-weight: 800; padding: 2px 8px;
+      border-radius: 10px; background: rgba(255,255,255,0.08); color: #9ca3af;
     }
     .chevron { font-size: 20px; color: #6b7280; }
 
-    /* پەڕەی تاقیکردنەوە */
+    /* تاقیکردنەوە */
     .quiz-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .q-counter { font-size: 13px; color: #9ca3af; font-weight: 700; }
+    .q-counter {
+      font-size: 13px; color: #d1d5db; font-weight: 700;
+      background: #16171f; border: 1px solid rgba(255,255,255,0.1);
+      padding: 6px 11px; border-radius: 10px; cursor: pointer;
+    }
     .bookmark-btn {
-      background: #16171f;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 15px;
-      cursor: pointer;
+      background: #16171f; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 6px 10px; font-size: 15px; cursor: pointer;
     }
     .bookmark-btn.active { border-color: #facc15; background: rgba(250,204,21,0.15); }
     .quiz-box {
-      background: #0f1014;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 14px;
+      background: #0f1014; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
     }
     .quiz-q { font-size: 18px; font-weight: 700; line-height: 1.65; }
     .quiz-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; margin-top: 12px; background: #050507; }
     .opt-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #0f1014;
-      border: 1.5px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 10px;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      text-align: right;
-      cursor: pointer;
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      background: #0f1014; border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 13px 14px; margin-bottom: 10px;
+      color: #fff; font-size: 15px; font-weight: 600; text-align: right; cursor: pointer;
     }
     .opt-badge {
       width: 32px; height: 32px; border-radius: 16px;
@@ -252,79 +249,124 @@
     .opt-btn.wrong { background: rgba(239,68,68,0.14); border-color: #ef4444; color: #f87171; }
     .opt-btn.wrong .opt-badge { background: #ef4444; color: #fff; }
     .exp-box {
-      background: rgba(239,68,68,0.08);
-      border: 1px solid rgba(239,68,68,0.28);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin: 10px 0 14px;
-      font-size: 13px;
-      line-height: 1.65;
-      color: #e5e7eb;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.28);
+      border-radius: 14px; padding: 12px 14px; margin: 10px 0 14px;
+      font-size: 13px; line-height: 1.65; color: #e5e7eb;
     }
     .primary-btn {
-      width: 100%;
-      padding: 14px;
-      border-radius: 14px;
-      border: none;
-      background: #22c55e;
-      color: #050507;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 6px;
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: #22c55e; color: #050507; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 6px;
     }
 
-    /* ئەنجام */
+    /* مۆداڵەکان */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 600px;
+      background: #111218;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; text-align: center; margin-bottom: 14px; }
+    .setup-lbl { font-size: 12px; color: #9ca3af; font-weight: 700; margin: 12px 0 8px; }
+    .pill-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .pill-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pill-btn {
+      background: #191b24; border: 1px solid rgba(255,255,255,0.1);
+      color: #e5e7eb; border-radius: 12px; padding: 10px 6px;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .pill-btn.active { background: rgba(34,197,94,0.16); border-color: #22c55e; color: #4ade80; }
+    .chunk-btn {
+      background: #191b24; border: 1px solid rgba(255,255,255,0.1);
+      color: #e5e7eb; border-radius: 12px; padding: 10px 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .chunk-btn.done { border-color: rgba(34,197,94,0.45); color: #4ade80; }
+    .btn-cancel {
+      width: 100%; padding: 11px; background: transparent; border: none;
+      color: #9ca3af; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px;
+    }
+
+    /* خشتەی بازدانی خێرا (Navigator) */
+    .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 10px; }
+    .nav-cell {
+      height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+      background: #191b24; color: #d1d5db; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .nav-cell.current { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+    .nav-cell.correct { background: rgba(34,197,94,0.2); border-color: #22c55e; color: #4ade80; }
+    .nav-cell.wrong { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #f87171; }
+
     .result-card {
-      background: #0f1014;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 22px;
-      padding: 28px 20px;
-      text-align: center;
-      margin-top: 20px;
+      background: #0f1014; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 22px; padding: 28px 20px; text-align: center; margin-top: 20px;
     }
     .result-score { font-size: 48px; font-weight: 900; color: #4ade80; margin: 10px 0; }
     .result-sub { font-size: 15px; color: #9ca3af; margin-bottom: 18px; }
 
-    /* فووتەر */
-    .footer {
-      text-align: center;
-      padding: 20px 10px 8px;
-      font-size: 12px;
-      color: #6b7280;
-    }
+    .footer { text-align: center; padding: 20px 10px 8px; font-size: 12px; color: #6b7280; }
     .loading { text-align: center; padding: 60px 20px; color: #9ca3af; font-size: 15px; }
   </style>
 </head>
 <body>
   <div id="app" class="app"><div class="loading">خەریکی بارکردنی پرسیارەکانە...</div></div>
 
+  <!-- مۆداڵی ڕێکخستنی تاقیکردنەوە (Quiz Setup) -->
+  <div id="setupModal" class="modal-bg" onclick="if(event.target===this) closeModal('setupModal')">
+    <div class="modal-sheet">
+      <div id="setupTitle" class="modal-title">ئامادەکردنی تاقیکردنەوە</div>
+      <div id="setupBody"></div>
+      <button class="btn-cancel" onclick="closeModal('setupModal')">پاشگەزبوونەوە</button>
+    </div>
+  </div>
+
+  <!-- مۆداڵی بازدانی خێرا (Question Navigator) -->
+  <div id="navModal" class="modal-bg" onclick="if(event.target===this) closeModal('navModal')">
+    <div class="modal-sheet">
+      <div class="modal-title">لیستی پرسیارەکان</div>
+      <div id="navGrid" class="nav-grid"></div>
+      <button class="btn-cancel" onclick="closeModal('navModal')">داخستن</button>
+    </div>
+  </div>
+
   <script>
     const DATA_URL = 'https://raw.githubusercontent.com/rebin-coder/biology-quiz/refs/heads/main/data.json';
     const OPTION_LABELS = ['أ', 'ب', 'ج', 'د'];
-    const LS_KEY = 'bio_student_state_v1';
+    const LS_KEY = 'bio_student_state_v2';
+    const CHUNK_SIZE = 20;
 
     let data = [];
-    let view = 'home'; // home | sections | quiz | result
+    let view = 'home';
     let currentChapter = null;
     let currentSection = null;
     let quizQuestions = [];
     let quizTitle = '';
     let qIdx = 0;
     let score = 0;
-    let answered = false;
-    let selectedOpt = null;
+    let answersMap = {}; // { idx: { chosen, correct } }
     let qodAnswered = false;
+
+    // ڕێکخستنی مۆداڵی Setup
+    let setupSecObj = null;
+    let setupCount = 'all';
+    let setupMode = 'order'; // order | random | unanswered
 
     const defaultState = {
       xp: 0,
       streak: 1,
       lastDate: new Date().toISOString().slice(0, 10),
-      answeredIds: {},   // { qKey: true }
-      mistakes: [],      // [ qKey, ... ]
-      bookmarks: [],     // [ qKey, ... ]
-      bestScores: {},    // { secId: pct }
-      lastSession: null, // { chId, secId, secTitle }
+      answeredIds: {},
+      mistakes: [],
+      bookmarks: [],
+      bestScores: {},
+      savedQuiz: null, // بۆ Auto-Save
       examDate: '2027-06-01',
       qodDoneDate: null,
     };
@@ -332,15 +374,13 @@
     let state = loadState();
 
     function loadState() {
-      try {
-        const s = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
-        return { ...defaultState, ...s };
-      } catch { return { ...defaultState }; }
+      try { return { ...defaultState, ...JSON.parse(localStorage.getItem(LS_KEY) || '{}') }; }
+      catch { return { ...defaultState }; }
     }
+    function saveState() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
 
-    function saveState() {
-      localStorage.setItem(LS_KEY, JSON.stringify(state));
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function updateStreak() {
       const today = new Date().toISOString().slice(0, 10);
@@ -351,9 +391,7 @@
       saveState();
     }
 
-    function qKeyOf(q) {
-      return (q.question || '').trim().slice(0, 80);
-    }
+    function qKeyOf(q) { return (q.question || '').trim().slice(0, 80); }
 
     function getAllQuestions() {
       const all = [];
@@ -380,19 +418,15 @@
     }
 
     function daysUntilExam() {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(state.examDate);
-      const diff = Math.ceil((target - today) / 86400000);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const diff = Math.ceil((new Date(state.examDate) - today) / 86400000);
       return diff > 0 ? diff : 0;
     }
 
     function changeExamDate() {
       const val = prompt('بەرواری تاقیکردنەوە بنووسە (بۆ نموونە 2027-06-01):', state.examDate);
       if (val && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
-        state.examDate = val.trim();
-        saveState();
-        render();
+        state.examDate = val.trim(); saveState(); render();
       }
     }
 
@@ -401,102 +435,200 @@
       qodAnswered = true;
       state.qodDoneDate = new Date().toISOString().slice(0, 10);
       if (optIdx === correctIdx) state.xp += 15;
+      saveState(); render();
+    }
+
+    function persistQuizSession() {
+      state.savedQuiz = {
+        quizTitle,
+        chId: currentChapter ? currentChapter.id : null,
+        secId: currentSection ? currentSection.id : null,
+        qIdx,
+        score,
+        answersMap,
+        questions: quizQuestions,
+      };
       saveState();
-      render();
     }
 
     function startQuiz(questions, title, chObj = null, secObj = null) {
-      if (!questions || questions.length === 0) return alert('هیچ پرسیارێک لەم بەشەدا نییە');
+      if (!questions || questions.length === 0) return alert('هیچ پرسیارێک نەدۆزرایەوە');
       quizQuestions = questions;
       quizTitle = title;
       currentChapter = chObj;
       currentSection = secObj;
       qIdx = 0;
       score = 0;
-      answered = false;
-      selectedOpt = null;
-      if (chObj && secObj) {
-        state.lastSession = { chId: chObj.id, secId: secObj.id, secTitle: secObj.title };
-        saveState();
-      }
+      answersMap = {};
+      persistQuizSession();
+      view = 'quiz';
+      render();
+    }
+
+    function resumeSavedQuiz() {
+      const sq = state.savedQuiz;
+      if (!sq || !sq.questions || !sq.questions.length) return;
+      quizQuestions = sq.questions;
+      quizTitle = sq.quizTitle;
+      currentChapter = sq.chId ? data.find((c) => c.id === sq.chId) : null;
+      currentSection = (currentChapter && sq.secId) ? (currentChapter.sections || []).find((s) => s.id === sq.secId) : null;
+      qIdx = sq.qIdx || 0;
+      score = sq.score || 0;
+      answersMap = sq.answersMap || {};
       view = 'quiz';
       render();
     }
 
     function startRandomQuiz() {
-      const all = getAllQuestions().sort(() => Math.random() - 0.5).slice(0, 10);
-      startQuiz(all, '🎲 تاقیکردنەوەی هەڕەمەکی');
+      startQuiz(getAllQuestions().sort(() => Math.random() - 0.5).slice(0, 10), '🎲 تاقیکردنەوەی هەڕەمەکی');
     }
-
     function startBookmarksQuiz() {
-      const qs = getAllQuestions().filter((q) => state.bookmarks.includes(q._key));
-      startQuiz(qs, '⭐ پرسیارە نیشانەکراوەکان');
+      startQuiz(getAllQuestions().filter((q) => state.bookmarks.includes(q._key)), '⭐ پرسیارە نیشانەکراوەکان');
     }
-
     function startMistakesQuiz() {
-      const qs = getAllQuestions().filter((q) => state.mistakes.includes(q._key));
-      startQuiz(qs, '🔁 پێداچوونەوەی هەڵەکان');
+      startQuiz(getAllQuestions().filter((q) => state.mistakes.includes(q._key)), '🔁 پێداچوونەوەی هەڵەکان');
     }
 
-    function resumeLastSession() {
-      if (!state.lastSession) return;
-      const ch = data.find((c) => c.id === state.lastSession.chId);
-      const sec = ch ? (ch.sections || []).find((s) => s.id === state.lastSession.secId) : null;
-      if (ch && sec) startQuiz(sec.questions || [], sec.title, ch, sec);
+    // مۆداڵی ڕێکخستنی تاقیکردنەوە بۆ کەرتە قەرەباڵغەکان
+    function openSetupModal(secId) {
+      const sec = (currentChapter.sections || []).find((s) => s.id === secId);
+      if (!sec) return;
+      const qs = sec.questions || [];
+      if (qs.length === 0) return alert('هیچ پرسیارێک لەم کەرتەدا نییە');
+      setupSecObj = sec;
+      setupCount = qs.length > 20 ? 20 : 'all';
+      setupMode = 'order';
+      renderSetupModal();
+      openModal('setupModal');
+    }
+
+    function renderSetupModal() {
+      const sec = setupSecObj;
+      const qs = sec.questions || [];
+      const unansweredCount = qs.filter((q) => !state.answeredIds[qKeyOf(q)]).length;
+      document.getElementById('setupTitle').textContent = sec.title;
+
+      // دابەشکردن بۆ قۆناغی ٢٠ پرسیاری ئەگەر زیاتر لە ٢٠ پرسیار بێت
+      let chunksHtml = '';
+      if (qs.length > CHUNK_SIZE) {
+        const totalChunks = Math.ceil(qs.length / CHUNK_SIZE);
+        const btns = [];
+        for (let i = 0; i < totalChunks; i++) {
+          const start = i * CHUNK_SIZE;
+          const end = Math.min(start + CHUNK_SIZE, qs.length);
+          const slice = qs.slice(start, end);
+          const done = slice.every((q) => state.answeredIds[qKeyOf(q)]);
+          btns.push(`<button class="chunk-btn ${done ? 'done' : ''}" onclick="startChunk(${start}, ${end}, ${i + 1})">
+            قۆناغی ${i + 1} (${start + 1}-${end}) ${done ? '✓' : ''}
+          </button>`);
+        }
+        chunksHtml = `<div class="setup-lbl">یان قۆناغێکی دیاریکراو هەڵبژێرە:</div>
+          <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin-bottom:10px">${btns.join('')}</div>`;
+      }
+
+      document.getElementById('setupBody').innerHTML = `
+        <div class="setup-lbl">جۆری پرسیارەکان:</div>
+        <div class="pill-grid-3">
+          <button class="pill-btn ${setupMode === 'order' ? 'active' : ''}" onclick="setupMode='order';renderSetupModal()">بە ڕیز</button>
+          <button class="pill-btn ${setupMode === 'random' ? 'active' : ''}" onclick="setupMode='random';renderSetupModal()">هەڕەمەکی</button>
+          <button class="pill-btn ${setupMode === 'unanswered' ? 'active' : ''}" onclick="setupMode='unanswered';renderSetupModal()">نەکراو (${unansweredCount})</button>
+        </div>
+
+        <div class="setup-lbl">ژمارەی پرسیارەکان:</div>
+        <div class="pill-grid">
+          <button class="pill-btn ${setupCount === 10 ? 'active' : ''}" onclick="setupCount=10;renderSetupModal()">١٠</button>
+          <button class="pill-btn ${setupCount === 20 ? 'active' : ''}" onclick="setupCount=20;renderSetupModal()">٢٠</button>
+          <button class="pill-btn ${setupCount === 50 ? 'active' : ''}" onclick="setupCount=50;renderSetupModal()">٥٠</button>
+          <button class="pill-btn ${setupCount === 'all' ? 'active' : ''}" onclick="setupCount='all';renderSetupModal()">هەمووی (${qs.length})</button>
+        </div>
+
+        <button class="primary-btn" style="margin-top:14px" onclick="confirmStartSetup()">دەستپێکردن</button>
+        ${chunksHtml}`;
+    }
+
+    function startChunk(start, end, num) {
+      closeModal('setupModal');
+      const slice = (setupSecObj.questions || []).slice(start, end);
+      startQuiz(slice, `${setupSecObj.title} • قۆناغی ${num}`, currentChapter, setupSecObj);
+    }
+
+    function confirmStartSetup() {
+      let pool = [...(setupSecObj.questions || [])];
+      if (setupMode === 'unanswered') {
+        pool = pool.filter((q) => !state.answeredIds[qKeyOf(q)]);
+        if (pool.length === 0) return alert('هەموو پرسیارەکانی ئەم کەرتەت وەڵام داوەتەوە! 🎉');
+      }
+      if (setupMode === 'random') pool.sort(() => Math.random() - 0.5);
+      if (setupCount !== 'all') pool = pool.slice(0, setupCount);
+      closeModal('setupModal');
+      startQuiz(pool, setupSecObj.title, currentChapter, setupSecObj);
+    }
+
+    // بازدانی خێرا بۆ پرسیار (Navigator)
+    function openNavModal() {
+      document.getElementById('navGrid').innerHTML = quizQuestions.map((q, i) => {
+        const a = answersMap[i];
+        let cls = i === qIdx ? 'current ' : '';
+        if (a) cls += a.correct ? 'correct' : 'wrong';
+        return `<button class="nav-cell ${cls}" onclick="jumpToQuestion(${i})">${i + 1}</button>`;
+      }).join('');
+      openModal('navModal');
+    }
+
+    function jumpToQuestion(i) {
+      qIdx = i;
+      persistQuizSession();
+      closeModal('navModal');
+      render();
     }
 
     function toggleBookmark(key) {
       const idx = state.bookmarks.indexOf(key);
       if (idx >= 0) state.bookmarks.splice(idx, 1);
       else state.bookmarks.push(key);
-      saveState();
-      render();
+      saveState(); render();
     }
 
     function chooseOption(idx) {
-      if (answered) return;
-      answered = true;
-      selectedOpt = idx;
+      if (answersMap[qIdx]) return;
       const q = quizQuestions[qIdx];
       const key = q._key || qKeyOf(q);
+      const isCorrect = idx === q.correctIndex;
+      answersMap[qIdx] = { chosen: idx, correct: isCorrect };
       state.answeredIds[key] = true;
 
-      if (idx === q.correctIndex) {
+      if (isCorrect) {
         score++;
         state.xp += 10;
         state.mistakes = state.mistakes.filter((k) => k !== key);
       } else {
         if (!state.mistakes.includes(key)) state.mistakes.push(key);
       }
-      saveState();
+      persistQuizSession();
       render();
     }
 
     function nextQuestion() {
       if (qIdx + 1 < quizQuestions.length) {
         qIdx++;
-        answered = false;
-        selectedOpt = null;
+        persistQuizSession();
         render();
       } else {
         const pct = Math.round((score / quizQuestions.length) * 100);
         if (currentSection) {
           const prev = state.bestScores[currentSection.id] || 0;
           if (pct > prev) state.bestScores[currentSection.id] = pct;
-          saveState();
         }
+        state.savedQuiz = null;
+        saveState();
         view = 'result';
         render();
       }
     }
 
     function goBack() {
-      if (view === 'quiz' || view === 'result') {
-        view = currentChapter ? 'sections' : 'home';
-      } else if (view === 'sections') {
-        view = 'home';
-        currentChapter = null;
-      }
+      if (view === 'quiz' || view === 'result') view = currentChapter ? 'sections' : 'home';
+      else if (view === 'sections') { view = 'home'; currentChapter = null; }
       render();
     }
 
@@ -508,28 +640,22 @@
       const lvl = getLevel(state.xp);
       const daysLeft = daysUntilExam();
 
-      // پرسیاری ڕۆژ (هەموو ڕۆژێک جێگیرە)
       const dayNum = Math.floor(Date.now() / 86400000);
       const qod = totalQs ? allQs[dayNum % totalQs] : null;
       const qodDone = state.qodDoneDate === new Date().toISOString().slice(0, 10);
 
       const qodHtml = qod && !qodDone ? `
         <div class="qod-card">
-          <div class="qod-head">
-            <div class="qod-tag">✨ پرسیاری ئەمڕۆ</div>
-            <div class="qod-xp">+15 XP</div>
-          </div>
+          <div class="qod-head"><div class="qod-tag">✨ پرسیاری ئەمڕۆ</div><div class="qod-xp">+15 XP</div></div>
           <div class="qod-text">${escapeHtml(qod.question)}</div>
-          <div class="qod-opts">
-            ${(qod.options || []).map((o, i) => `<button class="qod-opt" onclick="answerQod(${i}, ${qod.correctIndex})">${OPTION_LABELS[i]}) ${escapeHtml(o)}</button>`).join('')}
-          </div>
+          <div class="qod-opts">${(qod.options || []).map((o, i) => `<button class="qod-opt" onclick="answerQod(${i}, ${qod.correctIndex})">${OPTION_LABELS[i]}) ${escapeHtml(o)}</button>`).join('')}</div>
         </div>` : '';
 
-      const continueHtml = state.lastSession ? `
-        <div class="continue-card" onclick="resumeLastSession()">
+      const continueHtml = state.savedQuiz ? `
+        <div class="continue-card" onclick="resumeSavedQuiz()">
           <div>
-            <div class="continue-title">دەستپێکردنەوە لەو شوێنەی وەستاوی</div>
-            <div class="continue-sub">${escapeHtml(state.lastSession.secTitle)}</div>
+            <div class="continue-title">بەردەوامبە لە تاقیکردنەوەکەت</div>
+            <div class="continue-sub">${escapeHtml(state.savedQuiz.quizTitle)} • پرسیاری ${(state.savedQuiz.qIdx || 0) + 1} لە ${state.savedQuiz.questions.length}</div>
           </div>
           <div class="continue-arrow">‹</div>
         </div>` : '';
@@ -569,7 +695,6 @@
             <div>📅 کات ماوە بۆ تاقیکردنەوە</div>
             <div class="countdown-days">${daysLeft} ڕۆژ</div>
           </div>
-
           <div class="dash-card">
             <div class="dash-top">
               <div class="level-badge">ئاستی ${lvl.lvl} • ${lvl.title}</div>
@@ -582,32 +707,15 @@
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${totalPct}%"></div></div>
           </div>
-
           ${continueHtml}
-
           <div class="quick-grid">
-            <div class="quick-btn" onclick="startRandomQuiz()">
-              <div class="quick-icon">🎲</div>
-              <div class="quick-lbl">هەڕەمەکی</div>
-              <div class="quick-count">١٠ پرسیار</div>
-            </div>
-            <div class="quick-btn" onclick="startBookmarksQuiz()">
-              <div class="quick-icon">⭐</div>
-              <div class="quick-lbl">نیشانەکراو</div>
-              <div class="quick-count">${state.bookmarks.length} پرسیار</div>
-            </div>
-            <div class="quick-btn" onclick="startMistakesQuiz()">
-              <div class="quick-icon">🔁</div>
-              <div class="quick-lbl">هەڵەکان</div>
-              <div class="quick-count">${state.mistakes.length} پرسیار</div>
-            </div>
+            <div class="quick-btn" onclick="startRandomQuiz()"><div class="quick-icon">🎲</div><div class="quick-lbl">هەڕەمەکی</div><div class="quick-count">١٠ پرسیار</div></div>
+            <div class="quick-btn" onclick="startBookmarksQuiz()"><div class="quick-icon">⭐</div><div class="quick-lbl">نیشانەکراو</div><div class="quick-count">${state.bookmarks.length} پرسیار</div></div>
+            <div class="quick-btn" onclick="startMistakesQuiz()"><div class="quick-icon">🔁</div><div class="quick-lbl">هەڵەکان</div><div class="quick-count">${state.mistakes.length} پرسیار</div></div>
           </div>
-
           ${qodHtml}
-
           <div class="section-heading">بەندەکان</div>
           ${chaptersHtml}
-
           <div class="footer">هیوای سەرکەوتن و نمرەی بەرز بۆ هەموو خوێندکاران ✨</div>
         </div>`;
     }
@@ -623,7 +731,7 @@
         const qs = s.questions || [];
         const best = state.bestScores[s.id];
         return `
-          <div class="card" style="border-color:${currentChapter.borderColor || 'rgba(255,255,255,0.1)'}" onclick="startSectionById('${escapeHtml(s.id)}')">
+          <div class="card" style="border-color:${currentChapter.borderColor || 'rgba(255,255,255,0.1)'}" onclick="openSetupModal('${escapeHtml(s.id)}')">
             <div class="card-row">
               <div class="card-body">
                 <div class="card-title">${escapeHtml(s.title)}</div>
@@ -643,22 +751,18 @@
         <div class="content">${list || '<div class="loading">هیچ کەرتێک نییە</div>'}</div>`;
     }
 
-    function startSectionById(secId) {
-      const sec = (currentChapter.sections || []).find((s) => s.id === secId);
-      if (sec) startQuiz(sec.questions || [], sec.title, currentChapter, sec);
-    }
-
     function renderQuiz() {
       const q = quizQuestions[qIdx];
       const key = q._key || qKeyOf(q);
       const isBookmarked = state.bookmarks.includes(key);
+      const ans = answersMap[qIdx];
       const imgHtml = q.image ? `<img class="quiz-img" src="${escapeHtml(q.image)}" alt="" />` : '';
 
       const optsHtml = (q.options || []).map((opt, idx) => {
         let cls = '';
-        if (answered) {
+        if (ans) {
           if (idx === q.correctIndex) cls = 'correct';
-          else if (idx === selectedOpt) cls = 'wrong';
+          else if (idx === ans.chosen) cls = 'wrong';
         }
         return `
           <button class="opt-btn ${cls}" onclick="chooseOption(${idx})">
@@ -667,9 +771,8 @@
           </button>`;
       }).join('');
 
-      const expHtml = answered && selectedOpt !== q.correctIndex && q.explanation
-        ? `<div class="exp-box">💡 ${escapeHtml(q.explanation)}</div>`
-        : '';
+      const expHtml = ans && !ans.correct && q.explanation
+        ? `<div class="exp-box">💡 ${escapeHtml(q.explanation)}</div>` : '';
 
       return `
         <div class="header">
@@ -679,7 +782,7 @@
         </div>
         <div class="content">
           <div class="quiz-top">
-            <div class="q-counter">پرسیاری ${qIdx + 1} لە ${quizQuestions.length}</div>
+            <div class="q-counter" onclick="openNavModal()">پرسیاری ${qIdx + 1} لە ${quizQuestions.length} ▾</div>
             <button class="bookmark-btn ${isBookmarked ? 'active' : ''}" onclick="toggleBookmark('${escapeHtml(key)}')">${isBookmarked ? '⭐' : '☆'}</button>
           </div>
           <div class="progress-track" style="margin-bottom:14px"><div class="progress-fill" style="width:${((qIdx + 1) / quizQuestions.length) * 100}%"></div></div>
@@ -689,7 +792,7 @@
           </div>
           ${optsHtml}
           ${expHtml}
-          ${answered ? `<button class="primary-btn" onclick="nextQuestion()">${qIdx + 1 < quizQuestions.length ? 'پرسیاری داهاتوو' : 'بینینی ئەنجام'}</button>` : ''}
+          ${ans ? `<button class="primary-btn" onclick="nextQuestion()">${qIdx + 1 < quizQuestions.length ? 'پرسیاری داهاتوو' : 'بینینی ئەنجام'}</button>` : ''}
         </div>`;
     }
 
