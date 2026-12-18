@@ -1,1 +1,727 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>زیندەوەرزانی</title>
 
+  <!-- ڕێکخستنی Web App بۆ ئایفۆن (بێ شریتی Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="زیندەوەرزانی" />
+  <meta name="theme-color" content="#050507" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #050507;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* شاشەی ناچارکردنی Add to Home Screen */
+    .install-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .install-icon {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1.5px solid rgba(34, 197, 94, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin-bottom: 20px;
+    }
+    .install-title {
+      font-size: 23px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .install-desc {
+      font-size: 15px;
+      color: #9ca3af;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      max-width: 340px;
+    }
+    .install-steps {
+      width: 100%;
+      background: #0f1014;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: right;
+    }
+    .install-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .install-step:last-child {
+      border-bottom: none;
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 15px;
+      background: #22c55e;
+      color: #050507;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* هێدەر */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      position: sticky;
+      top: 0;
+      background: rgba(5, 5, 7, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+    .header-center { justify-content: center; }
+    .header-title {
+      font-size: 19px;
+      font-weight: 700;
+      text-align: center;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 8px;
+    }
+    .back-btn {
+      background: #14151c;
+      color: #d1d5db;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .progress-label { font-size: 15px; font-weight: 700; min-width: 60px; text-align: left; }
+    .content { padding: 16px; padding-bottom: 44px; flex: 1; }
+
+    .pressable {
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pressable:active { transform: scale(0.96); }
+
+    .card {
+      display: flex;
+      align-items: center;
+      background: #0f1014;
+      padding: 18px 16px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .full-chapter-card {
+      display: flex;
+      align-items: center;
+      padding: 18px 16px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+      border: 1.5px solid #22c55e;
+    }
+    .icon-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 27px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      margin-left: 14px;
+      flex-shrink: 0;
+    }
+    .section-num-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin-left: 14px;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+    .card-body { flex: 1; text-align: right; }
+    .card-title { font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
+    .section-title { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 3px; }
+    .card-subtitle { font-size: 14px; color: #9ca3af; }
+    .chevron { font-size: 26px; color: #6b7280; margin-right: 10px; font-weight: 300; }
+    .section-list-label { color: #9ca3af; font-size: 14px; font-weight: 600; margin-bottom: 12px; margin-right: 4px; }
+
+    .progress-track { height: 6px; background: #181920; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width 0.35s ease; }
+
+    .question-box {
+      background: #0f1014;
+      padding: 24px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .question-text { font-size: 19px; font-weight: 700; line-height: 1.65; color: #ffffff; }
+
+    .option {
+      display: flex;
+      align-items: center;
+      background: #0f1014;
+      padding: 15px 14px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+    .option-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
+      background: #1a1b24;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #d1d5db;
+      font-size: 14px;
+      font-weight: 700;
+      margin-left: 12px;
+      flex-shrink: 0;
+    }
+    .option-text { flex: 1; font-size: 16px; color: #f3f4f6; font-weight: 500; }
+    .status-icon { width: 24px; text-align: center; font-size: 18px; font-weight: 900; margin-right: 6px; }
+
+    .option.correct { background: rgba(34, 197, 94, 0.14); border-color: #22c55e; }
+    .option.correct .option-text { color: #4ade80; font-weight: 700; }
+    .option.correct .option-badge { background: #22c55e; border-color: #22c55e; color: #050507; }
+    .option.correct .status-icon { color: #4ade80; }
+
+    .option.wrong { background: rgba(239, 68, 68, 0.14); border-color: #ef4444; }
+    .option.wrong .option-text { color: #f87171; font-weight: 700; }
+    .option.wrong .option-badge { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+    .option.wrong .status-icon { color: #f87171; }
+    .option.dimmed { opacity: 0.45; }
+
+    .explanation-box {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      animation: slideUp 0.3s ease;
+    }
+    .explanation-header { display: flex; align-items: center; gap: 6px; color: #f87171; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .explanation-text { color: #e5e7eb; font-size: 14px; line-height: 1.65; }
+
+    .btn { width: 100%; padding: 17px 20px; border-radius: 16px; border: none; font-size: 17px; font-weight: 800; text-align: center; margin-top: 12px; display: block; }
+    .btn-primary { color: #050507; }
+    .btn-secondary { background: #16171f; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.12); font-weight: 600; font-size: 16px; }
+    .btn-review { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); font-weight: 700; font-size: 16px; }
+
+    .result-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; min-height: 85vh; }
+    .result-icon { width: 92px; height: 92px; border-radius: 46px; display: flex; align-items: center; justify-content: center; font-size: 42px; margin-bottom: 16px; }
+    .result-title { font-size: 23px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .result-subtitle { font-size: 15px; color: #9ca3af; margin-bottom: 22px; text-align: center; }
+    .score-card { width: 100%; background: #0f1014; border-radius: 20px; padding: 20px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 14px; }
+    .score-pct { font-size: 48px; font-weight: 800; margin-bottom: 12px; }
+    .result-bar-track { width: 100%; height: 8px; background: #1a1b24; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+    .result-bar-fill { height: 100%; border-radius: 4px; width: 0%; transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .score-meta { color: #9ca3af; font-size: 14px; }
+    .stats-row { display: flex; gap: 10px; width: 100%; margin-bottom: 20px; }
+    .stat-box { flex: 1; background: #0f1014; border-radius: 16px; padding: 14px 8px; text-align: center; border: 1px solid; }
+    .stat-val { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .stat-lbl { font-size: 13px; color: #9ca3af; }
+
+    .review-card { background: #0f1014; border-radius: 18px; padding: 18px; margin-bottom: 14px; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .review-q { font-size: 17px; font-weight: 700; line-height: 1.55; margin-bottom: 12px; }
+    .review-wrong { color: #f87171; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .review-correct { color: #4ade80; font-size: 15px; font-weight: 600; }
+    .review-exp { background: rgba(255, 255, 255, 0.04); border-radius: 12px; padding: 12px; margin-top: 10px; color: #d1d5db; font-size: 14px; line-height: 1.6; }
+
+    .animate-in { animation: slideUp 0.28s ease; }
+    .shake { animation: shake 0.3s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(9px); }
+      40% { transform: translateX(-9px); }
+      60% { transform: translateX(6px); }
+      80% { transform: translateX(-6px); }
+    }
+
+    .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; color: #9ca3af; gap: 12px; padding: 24px; text-align: center; }
+    .spinner { width: 34px; height: 34px; border: 3px solid rgba(34, 197, 94, 0.2); border-top-color: #22c55e; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+
+  <script>
+    // لینکی Raw JSONـەکەی خۆت لە GitHub
+    const GITHUB_JSON_URL = 'https://raw.githubusercontent.com/rebin-coder/biology-quiz/refs/heads/main/data.json';
+
+    const OPTION_LABELS = ['أ', 'ب', 'ج', 'د'];
+    const appEl = document.getElementById('app');
+
+    // چێککردن ئایا وێبەکە وەک ئەپی ئایفۆن (Home Screen) کراوەتەوە یان لە ناو Safari
+    function isStandaloneApp() {
+      return (
+        window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches
+      );
+    }
+
+    function showInstallRequiredScreen() {
+      appEl.innerHTML = `
+        <div class="install-screen animate-in">
+          <div class="install-icon">🧬</div>
+          <div class="install-title">ئەپەکە دابمەزرێنە</div>
+          <div class="install-desc">
+            بۆ بەکارهێنانی بەرنامەی <strong>زیندەوەرزانی</strong>، تکایە سەرەتا زیادی بکە سەر شاشەی سەرەکیی مۆبایلەکەت و لەوێوە بیکەرەوە.
+          </div>
+          <div class="install-steps">
+            <div class="install-step">
+              <div class="step-num">١</div>
+              <div>لە خوارەوەی <strong>Safari</strong> دەست بنێ لە دوگمەی <strong>Share</strong> (چوارگۆشە و تیرەکە).</div>
+            </div>
+            <div class="install-step">
+              <div class="step-num">٢</div>
+              <div>بچۆ خوارەوە و <strong>Add to Home Screen</strong> هەڵبژێرە.</div>
+            </div>
+            <div class="install-step">
+              <div class="step-num">٣</div>
+              <div>لە سەرەوە دەست بنێ لە <strong>Add</strong> و ئەپەکە لە شاشەی مۆبایلەکەتەوە بکەرەوە.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const state = {
+      chapters: [],
+      loading: true,
+      error: null,
+      view: 'home', // home | sections | quiz | result | review
+      selectedChapter: null,
+      selectedSection: null,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      mistakes: [],
+      selectedOption: null,
+      justAnsweredWrong: false,
+    };
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getAllChapterQuestions(ch) {
+      if (Array.isArray(ch.sections) && ch.sections.length > 0) {
+        return ch.sections.flatMap((s) => s.questions || []);
+      }
+      return ch.questions || [];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadData() {
+      state.loading = true;
+      state.error = null;
+      render();
+      try {
+        const res = await fetch(GITHUB_JSON_URL + '?t=' + Date.now());
+        if (!res.ok) throw new Error('نەتوانرا داتاکان لە GitHub بهێنرێن');
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('فایلی data.json بەتاڵە یان پێکهاتەکەی هەڵەیە');
+        }
+        state.chapters = data;
+      } catch (e) {
+        state.error = e.message;
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    function openChapter(id) {
+      state.selectedChapter = state.chapters.find((c) => c.id === id) || null;
+      state.selectedSection = null;
+      state.view = 'sections';
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function startQuiz(sectionId) {
+      const ch = state.selectedChapter;
+      if (!ch) return;
+      const sec = sectionId ? (ch.sections || []).find((s) => s.id === sectionId) : null;
+      const raw = sec ? (sec.questions || []) : getAllChapterQuestions(ch);
+      if (raw.length === 0) return;
+
+      state.selectedSection = sec;
+      state.questions = shuffleArray(raw);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.mistakes = [];
+      state.selectedOption = null;
+      state.justAnsweredWrong = false;
+      state.view = 'quiz';
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function selectOption(idx) {
+      if (state.selectedOption !== null) return;
+      state.selectedOption = idx;
+      const q = state.questions[state.currentIndex];
+      const isCorrect = idx === q.correctIndex;
+
+      if (isCorrect) {
+        state.score += 1;
+        state.justAnsweredWrong = false;
+      } else {
+        state.justAnsweredWrong = true;
+        state.mistakes.push({
+          question: q.question,
+          selectedAnswer: q.options[idx],
+          correctAnswer: q.options[q.correctIndex],
+          explanation: q.explanation,
+        });
+      }
+      render();
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex += 1;
+        state.selectedOption = null;
+        state.justAnsweredWrong = false;
+        render();
+        window.scrollTo(0, 0);
+      } else {
+        state.view = 'result';
+        render();
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => {
+          const fill = document.getElementById('resultBarFill');
+          if (fill) {
+            const pct = state.questions.length > 0 ? Math.round((state.score / state.questions.length) * 100) : 0;
+            setTimeout(() => { fill.style.width = pct + '%'; }, 80);
+          }
+        });
+      }
+    }
+
+    function goHome() {
+      state.view = 'home';
+      state.selectedChapter = null;
+      state.selectedSection = null;
+      render();
+    }
+
+    function goSections() {
+      state.view = 'sections';
+      state.selectedOption = null;
+      render();
+    }
+
+    function openReview() {
+      state.view = 'review';
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function backToResult() {
+      state.view = 'result';
+      render();
+    }
+
+    function render() {
+      if (state.loading) {
+        appEl.innerHTML = `
+          <div class="loading-wrap">
+            <div class="spinner"></div>
+            <div>چاوەڕوان بە...</div>
+          </div>`;
+        return;
+      }
+
+      if (state.error) {
+        appEl.innerHTML = `
+          <div class="loading-wrap">
+            <div style="font-size:38px">⚠️</div>
+            <div style="color:#f87171; font-weight:700">${escapeHtml(state.error)}</div>
+            <button class="btn btn-primary pressable" style="background:#22c55e; max-width:220px" onclick="loadData()">دووبارە هەوڵبدەرەوە</button>
+          </div>`;
+        return;
+      }
+
+      if (state.view === 'home') {
+        const cardsHtml = state.chapters.map((ch) => {
+          const totalQ = getAllChapterQuestions(ch).length;
+          const secCount = Array.isArray(ch.sections) ? ch.sections.length : 0;
+          const sub = `${ch.subtitle ? escapeHtml(ch.subtitle) + ' • ' : ''}${secCount > 0 ? secCount + ' کەرت • ' : ''}${totalQ} پرسیار`;
+          return `
+            <div class="card pressable" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.1)'}" onclick="openChapter('${escapeHtml(ch.id)}')">
+              <div class="icon-circle" style="background:${ch.iconBg || 'rgba(34,197,94,0.16)'}">${ch.icon || '🧬'}</div>
+              <div class="card-body">
+                <div class="card-title">${escapeHtml(ch.title)}</div>
+                <div class="card-subtitle">${sub}</div>
+              </div>
+              <div class="chevron">‹</div>
+            </div>`;
+        }).join('');
+
+        appEl.innerHTML = `
+          <div class="header header-center">
+            <div class="header-title">زیندەوەرزانی</div>
+          </div>
+          <div class="content animate-in">${cardsHtml}</div>`;
+        return;
+      }
+
+      if (state.view === 'sections' && state.selectedChapter) {
+        const ch = state.selectedChapter;
+        const accent = ch.accent || '#22c55e';
+        const allQs = getAllChapterQuestions(ch);
+        const sections = Array.isArray(ch.sections) ? ch.sections : [];
+
+        const sectionsHtml = sections.map((sec, idx) => `
+          <div class="card pressable" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.1)'}" onclick="startQuiz('${escapeHtml(sec.id)}')">
+            <div class="section-num-circle" style="background:${ch.iconBg}; border-color:${ch.borderColor}; color:${accent}">${idx + 1}</div>
+            <div class="card-body">
+              <div class="section-title">${escapeHtml(sec.title)}</div>
+              <div class="card-subtitle">${(sec.questions || []).length} پرسیار</div>
+            </div>
+            <div class="chevron">‹</div>
+          </div>`).join('');
+
+        appEl.innerHTML = `
+          <div class="header">
+            <button class="back-btn pressable" onclick="goHome()">بەندەکان ›</button>
+            <div class="header-title">${escapeHtml(ch.title)}</div>
+            <div class="progress-label" style="color:${accent}">${allQs.length} پرسیار</div>
+          </div>
+          <div class="content animate-in">
+            <div class="full-chapter-card pressable" style="border-color:${accent}; background:${ch.iconBg}" onclick="startQuiz(null)">
+              <div class="icon-circle" style="background:${accent}">🎯</div>
+              <div class="card-body">
+                <div class="card-title">تاقیکردنەوەی تەواوی بەند</div>
+                <div class="card-subtitle" style="color:#d1d5db">هەموو پرسیارەکان بە هەڕەمەکی (${allQs.length} پرسیار)</div>
+              </div>
+              <div class="chevron" style="color:${accent}">‹</div>
+            </div>
+            ${sections.length > 0 ? '<div class="section-list-label">یان کەرتێک هەڵبژێرە:</div>' : ''}
+            ${sectionsHtml}
+          </div>`;
+        return;
+      }
+
+      if (state.view === 'quiz' && state.selectedChapter) {
+        const ch = state.selectedChapter;
+        const accent = ch.accent || '#22c55e';
+        const q = state.questions[state.currentIndex];
+        const total = state.questions.length;
+        const progressPct = Math.round(((state.currentIndex + 1) / total) * 100);
+        const headerName = state.selectedSection ? state.selectedSection.title : ch.title;
+
+        const optionsHtml = q.options.map((opt, idx) => {
+          let cls = 'option pressable';
+          let icon = '';
+          if (state.selectedOption !== null) {
+            cls = 'option';
+            if (idx === q.correctIndex) {
+              cls += ' correct';
+              icon = '✓';
+            } else if (idx === state.selectedOption) {
+              cls += ' wrong';
+              icon = '✕';
+            } else {
+              cls += ' dimmed';
+            }
+          }
+          return `
+            <div class="${cls}" onclick="selectOption(${idx})">
+              <div class="option-badge">${OPTION_LABELS[idx] || idx + 1}</div>
+              <div class="option-text">${escapeHtml(opt)}</div>
+              <div class="status-icon">${icon}</div>
+            </div>`;
+        }).join('');
+
+        const isWrong = state.selectedOption !== null && state.selectedOption !== q.correctIndex;
+        const explanationHtml = isWrong ? `
+          <div class="explanation-box">
+            <div class="explanation-header"><span>💡</span><span>بۆچی هەڵەیە؟</span></div>
+            <div class="explanation-text">${escapeHtml(q.explanation || 'وەڵامی ڕاست بریتییە لە: «' + q.options[q.correctIndex] + '».')}</div>
+          </div>` : '';
+
+        const nextBtnHtml = state.selectedOption !== null ? `
+          <button class="btn btn-primary pressable" style="background:${accent}" onclick="nextQuestion()">
+            ${state.currentIndex + 1 === total ? 'بینینی ئەنجام ←' : 'پرسیاری دواتر ←'}
+          </button>` : '';
+
+        appEl.innerHTML = `
+          <div class="header">
+            <button class="back-btn pressable" onclick="goSections()">کەرتەکان ›</button>
+            <div class="header-title">${escapeHtml(headerName)}</div>
+            <div class="progress-label" style="color:${accent}">${state.currentIndex + 1} / ${total}</div>
+          </div>
+          <div class="content">
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${progressPct}%; background:${accent}"></div>
+            </div>
+            <div class="${state.justAnsweredWrong ? 'shake' : 'animate-in'}">
+              <div class="question-box" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.12)'}">
+                <div class="question-text">${escapeHtml(q.question)}</div>
+              </div>
+              ${optionsHtml}
+            </div>
+            ${explanationHtml}
+            ${nextBtnHtml}
+          </div>`;
+        return;
+      }
+
+      if (state.view === 'review') {
+        const listHtml = state.mistakes.map((m) => `
+          <div class="review-card">
+            <div class="review-q">${escapeHtml(m.question)}</div>
+            <div class="review-wrong">✕ وەڵامەکەت: ${escapeHtml(m.selectedAnswer)}</div>
+            <div class="review-correct">✓ ڕاستەکە: ${escapeHtml(m.correctAnswer)}</div>
+            ${m.explanation ? `<div class="review-exp">💡 ${escapeHtml(m.explanation)}</div>` : ''}
+          </div>`).join('');
+
+        appEl.innerHTML = `
+          <div class="header">
+            <button class="back-btn pressable" onclick="backToResult()">گەڕانەوە ›</button>
+            <div class="header-title">پێداچوونەوەی هەڵەکان</div>
+            <div class="progress-label" style="color:#f87171">${state.mistakes.length} هەڵە</div>
+          </div>
+          <div class="content animate-in">
+            ${listHtml}
+            <button class="btn btn-secondary pressable" onclick="backToResult()">گەڕانەوە بۆ ئەنجام</button>
+          </div>`;
+        return;
+      }
+
+      if (state.view === 'result' && state.selectedChapter) {
+        const ch = state.selectedChapter;
+        const accent = ch.accent || '#22c55e';
+        const total = state.questions.length;
+        const wrong = total - state.score;
+        const pct = total > 0 ? Math.round((state.score / total) * 100) : 0;
+        const label = state.selectedSection ? `${ch.title} • ${state.selectedSection.title}` : `${ch.title} • تەواوی بەند`;
+
+        let msg = 'کێشە نییە، جارێکی تر تاقی بکەرەوە';
+        let emoji = '💪';
+        if (pct >= 80) { msg = 'نایابە! زۆر باش بوویت'; emoji = '🏆'; }
+        else if (pct >= 50) { msg = 'باشە، کەمێک زیاتر هەوڵ بدە'; emoji = '👍'; }
+
+        appEl.innerHTML = `
+          <div class="result-wrap animate-in">
+            <div class="result-icon" style="background:${ch.iconBg}">${emoji}</div>
+            <div class="result-title">${msg}</div>
+            <div class="result-subtitle">${escapeHtml(label)}</div>
+
+            <div class="score-card" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.1)'}">
+              <div class="score-pct" style="color:${accent}">${pct}%</div>
+              <div class="result-bar-track">
+                <div id="resultBarFill" class="result-bar-fill" style="background:${accent}"></div>
+              </div>
+              <div class="score-meta">${state.score} لە ${total} پرسیار ڕاست بوو</div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat-box" style="border-color:rgba(255,255,255,0.14)">
+                <div class="stat-val">${total}</div>
+                <div class="stat-lbl">کۆی پرسیار</div>
+              </div>
+              <div class="stat-box" style="border-color:rgba(34,197,94,0.3)">
+                <div class="stat-val" style="color:#4ade80">${state.score}</div>
+                <div class="stat-lbl">ڕاست</div>
+              </div>
+              <div class="stat-box" style="border-color:rgba(239,68,68,0.3)">
+                <div class="stat-val" style="color:#f87171">${wrong}</div>
+                <div class="stat-lbl">هەڵە</div>
+              </div>
+            </div>
+
+            ${state.mistakes.length > 0 ? `<button class="btn btn-review pressable" onclick="openReview()">پێداچوونەوەی هەڵەکان (${state.mistakes.length})</button>` : ''}
+            <button class="btn btn-primary pressable" style="background:${accent}" onclick="startQuiz(${state.selectedSection ? "'" + escapeHtml(state.selectedSection.id) + "'" : 'null'})">دووبارە تاقی بکەرەوە</button>
+            <button class="btn btn-secondary pressable" onclick="goSections()">گەڕانەوە بۆ کەرتەکان</button>
+          </div>`;
+        return;
+      }
+    }
+
+    // دەستپێک: تەنها ئەگەر لە شاشەی سەرەکی (Home Screen) کرابووەوە، ئەپەکە دەکرێتەوە
+    if (isStandaloneApp()) {
+      loadData();
+    } else {
+      showInstallRequiredScreen();
+    }
+  </script>
+</body>
+</html>
