@@ -33,6 +33,17 @@
             ],
             "correctIndex": 1,
             "explanation": "ئەمایڵەیزی لیک لە دەمدا نیشاستە دەگۆڕێت بۆ شەکری سادەتر."
+          },
+          {
+            "question": "گههرەهەەه",
+            "options": [
+              "ەهه",
+              "ڤگگگ",
+              "هههرەهه",
+              "گههه"
+            ],
+            "correctIndex": 0,
+            "explanation": "ههه"
           }
         ]
       },
@@ -91,25 +102,6 @@
     "accent": "#3b82f6",
     "iconBg": "rgba(59, 130, 246, 0.16)",
     "borderColor": "rgba(59, 130, 246, 0.35)",
-    "sections": [
-      {
-        "id": "sec-1797613595260",
-        "title": "کەرتی یەک",
-        "questions": [
-          {
-            "question": "سڵاو بینووسەسکوکسکسس",
-            "options": [
-              "دهده",
-              "ههفهره",
-              "هدهره",
-              "رئەه"
-            ],
-            "correctIndex": 0,
-            "explanation": "هههههه",
-            "image": "https://raw.githubusercontent.com/rebin-coder/biology-quiz/main/images/img-1797613619239.png"
-          }
-        ]
-      }
-    ]
+    "sections": []
   }
 ]
