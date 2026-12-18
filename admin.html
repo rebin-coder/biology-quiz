@@ -128,10 +128,28 @@
     }
     .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .q-num { font-size: 13px; color: #9ca3af; font-weight: 700; }
+    .q-img-badge { font-size: 11px; color: #60a5fa; background: rgba(59,130,246,0.14); padding: 2px 8px; border-radius: 8px; margin-right: 6px; }
     .q-text { font-size: 16px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
     .q-ans { font-size: 14px; color: #4ade80; }
 
     .empty { text-align: center; color: #6b7280; padding: 36px 16px; font-size: 15px; }
+
+    /* پێشبینینی وێنە لە ئەدمین */
+    .img-preview-box {
+      display: none;
+      margin-bottom: 12px;
+      background: #090a0d;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .img-preview-box img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
 
     /* Modal */
     .modal-bg {
@@ -299,6 +317,12 @@
         <label class="label">دەقی پرسیار:</label>
         <textarea id="qText" class="textarea" placeholder="پرسیارەکە لێرە بنووسە..."></textarea>
 
+        <label class="label">لینکی وێنە (ئارەزوومەندانە):</label>
+        <input id="qImage" class="input" style="direction:ltr; text-align:left" placeholder="https://example.com/image.jpg" oninput="updateImagePreview()" />
+        <div id="imgPreviewBox" class="img-preview-box">
+          <img id="imgPreview" src="" alt="پێشبینینی وێنە" />
+        </div>
+
         <label class="label">هەڵبژاردەکان (دەست بنێ لە بازنەی وەڵامە ڕاستەکە):</label>
         <div id="qOptionsWrap"></div>
 
@@ -369,6 +393,19 @@
     function getSection() {
       const ch = getChapter();
       return ch ? (ch.sections || []).find((s) => s.id === selectedSectionId) : null;
+    }
+
+    function updateImagePreview() {
+      const url = document.getElementById('qImage').value.trim();
+      const box = document.getElementById('imgPreviewBox');
+      const img = document.getElementById('imgPreview');
+      if (url) {
+        img.src = url;
+        box.style.display = 'block';
+      } else {
+        img.src = '';
+        box.style.display = 'none';
+      }
     }
 
     async function loadFromGithub() {
@@ -489,7 +526,9 @@
       const existing = idx !== null ? sec.questions[idx] : null;
       document.getElementById('qModalTitle').textContent = existing ? 'دەستکاریکردنی پرسیار' : 'پرسیاری نوێ';
       document.getElementById('qText').value = existing ? existing.question : '';
+      document.getElementById('qImage').value = existing ? (existing.image || '') : '';
       document.getElementById('qExplanation').value = existing ? (existing.explanation || '') : '';
+      updateImagePreview();
       qCorrectIdx = existing ? existing.correctIndex : 0;
       const opts = existing ? existing.options : ['', '', '', ''];
       renderOptionInputs(opts);
@@ -512,6 +551,7 @@
 
     function saveQuestion() {
       const question = document.getElementById('qText').value.trim();
+      const image = document.getElementById('qImage').value.trim();
       const options = [0, 1, 2, 3].map((i) => document.getElementById('qOpt' + i).value.trim());
       const explanation = document.getElementById('qExplanation').value.trim();
       if (!question || options.some((o) => !o)) {
@@ -520,6 +560,7 @@
       const sec = getSection();
       sec.questions = sec.questions || [];
       const obj = { question, options, correctIndex: qCorrectIdx, explanation };
+      if (image) obj.image = image;
       if (editingQIdx !== null) sec.questions[editingQIdx] = obj;
       else sec.questions.push(obj);
       closeModal('questionModal');
@@ -580,7 +621,10 @@
         const list = (sec.questions || []).map((q, idx) => `
           <div class="q-card">
             <div class="q-top">
-              <span class="q-num">پرسیار ${idx + 1}</span>
+              <div>
+                <span class="q-num">پرسیار ${idx + 1}</span>
+                ${q.image ? '<span class="q-img-badge">🖼 وێنەی هەیە</span>' : ''}
+              </div>
               <div style="display:flex; gap:6px">
                 <button class="icon-edit" onclick="openQuestionModal(${idx})">دەستکاری</button>
                 <button class="icon-del" onclick="deleteQuestion(${idx})">سڕینەوە</button>
