@@ -10,6 +10,10 @@
   <meta name="apple-mobile-web-app-title" content="زیندەوەرزانی" />
   <meta name="theme-color" content="#050507" />
 
+  <!-- ئایکۆنی تایبەتی ئەپەکە بۆ شاشەی ئایفۆن -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
+
   <style>
     * {
       box-sizing: border-box;
@@ -218,6 +222,19 @@
     .chevron { font-size: 26px; color: #6b7280; margin-right: 10px; font-weight: 300; flex-shrink: 0; }
     .section-list-label { color: #9ca3af; font-size: 14px; font-weight: 600; margin-bottom: 12px; margin-right: 4px; }
 
+    /* بادجی بەرزترین نمرە */
+    .score-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
     .progress-track { height: 6px; background: #181920; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
     .progress-fill { height: 100%; border-radius: 3px; transition: width 0.35s ease; }
 
@@ -405,12 +422,32 @@
 
   <script>
     const GITHUB_JSON_URL = 'https://raw.githubusercontent.com/rebin-coder/biology-quiz/refs/heads/main/data.json';
+    const SCORES_KEY = 'biology_quiz_best_scores_v1';
 
     const OPTION_LABELS = ['أ', 'ب', 'ج', 'د'];
     const appEl = document.getElementById('app');
 
     // ڕێگریکردن لە مێنووی کلیک یان دەستگرتن لەسەر وێنە و دەق
     document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // پاشەکەوتکردن و هێنانی بەرزترین نمرەکان لە localStorage
+    function getBestScores() {
+      try {
+        return JSON.parse(localStorage.getItem(SCORES_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveBestScore(key, pct) {
+      const scores = getBestScores();
+      if (scores[key] === undefined || pct > scores[key]) {
+        scores[key] = pct;
+        try {
+          localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
+        } catch {}
+      }
+    }
 
     function isStandaloneApp() {
       return (
@@ -571,13 +608,21 @@
         render();
         window.scrollTo(0, 0);
       } else {
+        // پاشەکەوتکردنی بەرزترین نمرە
+        const pct = state.questions.length > 0 ? Math.round((state.score / state.questions.length) * 100) : 0;
+        if (state.selectedChapter) {
+          const scoreKey = state.selectedSection
+            ? `${state.selectedChapter.id}::${state.selectedSection.id}`
+            : `${state.selectedChapter.id}::all`;
+          saveBestScore(scoreKey, pct);
+        }
+
         state.view = 'result';
         render();
         window.scrollTo(0, 0);
         requestAnimationFrame(() => {
           const fill = document.getElementById('resultBarFill');
           if (fill) {
-            const pct = state.questions.length > 0 ? Math.round((state.score / state.questions.length) * 100) : 0;
             setTimeout(() => { fill.style.width = pct + '%'; }, 80);
           }
         });
@@ -628,17 +673,22 @@
         return;
       }
 
+      const bestScores = getBestScores();
+
       if (state.view === 'home') {
         const cardsHtml = state.chapters.map((ch) => {
           const totalQ = getAllChapterQuestions(ch).length;
           const secCount = Array.isArray(ch.sections) ? ch.sections.length : 0;
           const sub = `${ch.subtitle ? escapeHtml(ch.subtitle) + ' • ' : ''}${secCount > 0 ? secCount + ' کەرت • ' : ''}${totalQ} پرسیار`;
+          const chBest = bestScores[`${ch.id}::all`];
+          const badgeHtml = chBest !== undefined ? `<div class="score-badge">🏆 باشترین نمرەی بەند: ${chBest}%</div>` : '';
           return `
             <div class="card pressable" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.1)'}" onclick="openChapter('${escapeHtml(ch.id)}')">
               <div class="icon-circle" style="background:${ch.iconBg || 'rgba(34,197,94,0.16)'}">${ch.icon || '🧬'}</div>
               <div class="card-body">
                 <div class="card-title">${escapeHtml(ch.title)}</div>
                 <div class="card-subtitle">${sub}</div>
+                ${badgeHtml}
               </div>
               <div class="chevron">‹</div>
             </div>`;
@@ -657,16 +707,23 @@
         const accent = ch.accent || '#22c55e';
         const allQs = getAllChapterQuestions(ch);
         const sections = Array.isArray(ch.sections) ? ch.sections : [];
+        const allBest = bestScores[`${ch.id}::all`];
+        const allBadgeHtml = allBest !== undefined ? `<div class="score-badge" style="color:${accent}; border-color:${accent}; background:rgba(0,0,0,0.35)">🏆 باشترین: ${allBest}%</div>` : '';
 
-        const sectionsHtml = sections.map((sec, idx) => `
-          <div class="card pressable" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.1)'}" onclick="startQuiz('${escapeHtml(sec.id)}')">
-            <div class="section-num-circle" style="background:${ch.iconBg}; border-color:${ch.borderColor}; color:${accent}">${idx + 1}</div>
-            <div class="card-body">
-              <div class="section-title">${escapeHtml(sec.title)}</div>
-              <div class="card-subtitle">${(sec.questions || []).length} پرسیار</div>
-            </div>
-            <div class="chevron">‹</div>
-          </div>`).join('');
+        const sectionsHtml = sections.map((sec, idx) => {
+          const secBest = bestScores[`${ch.id}::${sec.id}`];
+          const secBadgeHtml = secBest !== undefined ? `<div class="score-badge">باشترین: ${secBest}%</div>` : '';
+          return `
+            <div class="card pressable" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.1)'}" onclick="startQuiz('${escapeHtml(sec.id)}')">
+              <div class="section-num-circle" style="background:${ch.iconBg}; border-color:${ch.borderColor}; color:${accent}">${idx + 1}</div>
+              <div class="card-body">
+                <div class="section-title">${escapeHtml(sec.title)}</div>
+                <div class="card-subtitle">${(sec.questions || []).length} پرسیار</div>
+                ${secBadgeHtml}
+              </div>
+              <div class="chevron">‹</div>
+            </div>`;
+        }).join('');
 
         appEl.innerHTML = `
           <div class="header">
@@ -680,6 +737,7 @@
               <div class="card-body">
                 <div class="card-title">تاقیکردنەوەی تەواوی بەند</div>
                 <div class="card-subtitle" style="color:#d1d5db">هەموو پرسیارەکان بە هەڕەمەکی (${allQs.length} پرسیار)</div>
+                ${allBadgeHtml}
               </div>
               <div class="chevron" style="color:${accent}">‹</div>
             </div>
