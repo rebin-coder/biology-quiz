@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ئەدمینی زیندەوەرزانی</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ئەدمین" />
+  <meta name="theme-color" content="#050507" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #050507;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .app { max-width: 560px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      background: rgba(5,5,7,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .header-title {
+      flex: 1;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chip-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #16171f;
+      color: #d1d5db;
+      white-space: nowrap;
+    }
+    .chip-json { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.45); color: #4ade80; }
+    .chip-sync { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.45); color: #60a5fa; }
+
+    .content { padding: 16px; padding-bottom: 44px; flex: 1; }
+
+    .add-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(34,197,94,0.14);
+      border: 1px solid #22c55e;
+      color: #4ade80;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0f1014;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .card-body { flex: 1; cursor: pointer; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+    .card-sub { font-size: 13px; color: #9ca3af; }
+
+    .icon-del {
+      background: rgba(239,68,68,0.14);
+      color: #f87171;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-edit {
+      background: rgba(59,130,246,0.14);
+      color: #60a5fa;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .q-card {
+      background: #0f1014;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-num { font-size: 13px; color: #9ca3af; font-weight: 700; }
+    .q-text { font-size: 16px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+    .q-ans { font-size: 14px; color: #4ade80; }
+
+    .empty { text-align: center; color: #6b7280; padding: 36px 16px; font-size: 15px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-full { padding: 0; }
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      background: #0f1014;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-full .modal-box {
+      max-width: 560px;
+      height: 100%;
+      max-height: 100vh;
+      border-radius: 0;
+      border: none;
+      background: #050507;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 16px; }
+    .label { font-size: 14px; color: #d1d5db; font-weight: 600; margin-bottom: 6px; display: block; }
+    .input, .textarea {
+      width: 100%;
+      background: #16171f;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    .textarea { min-height: 82px; resize: vertical; }
+    .json-area {
+      width: 100%;
+      min-height: 360px;
+      background: #0a0b0e;
+      color: #4ade80;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .opt-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .opt-row .input { margin-bottom: 0; flex: 1; }
+    .correct-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 19px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #1a1b24;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .correct-btn.active { background: #22c55e; border-color: #22c55e; color: #050507; }
+
+    .colors-row { display: flex; justify-content: space-around; margin: 10px 0 16px; }
+    .color-dot { width: 32px; height: 32px; border-radius: 16px; cursor: pointer; border: 3px solid transparent; }
+    .color-dot.active { border-color: #fff; }
+
+    .btn-save {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: #22c55e;
+      color: #050507;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-cancel {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .row-2 { display: flex; gap: 8px; margin-bottom: 12px; }
+    .row-2 > * { flex: 1; margin: 0; }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: #050507;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      display: none;
+      z-index: 100;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- مۆداڵی بەند -->
+  <div id="chapterModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">زیادکردنی بەندی نوێ</div>
+      <input id="chTitle" class="input" placeholder="ناوی بەند (بۆ نموونە: بەندی یەکەم)" />
+      <input id="chSubtitle" class="input" placeholder="ژێرناونیشان (ئارەزوومەندانە)" />
+      <input id="chIcon" class="input" placeholder="ئیمۆجی (بۆ نموونە: 🧬)" value="🧬" />
+      <div id="colorDots" class="colors-row"></div>
+      <button class="btn-save" onclick="saveChapter()">زیادکردن</button>
+      <button class="btn-cancel" onclick="closeModal('chapterModal')">پاشگەزبوونەوە</button>
+    </div>
+  </div>
+
+  <!-- مۆداڵی کەرت -->
+  <div id="sectionModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">زیادکردنی کەرتی نوێ</div>
+      <input id="secTitle" class="input" placeholder="ناوی کەرت (بۆ نموونە: کەرتی ١: دەم و گەدە)" />
+      <button class="btn-save" onclick="saveSection()">زیادکردن</button>
+      <button class="btn-cancel" onclick="closeModal('sectionModal')">پاشگەزبوونەوە</button>
+    </div>
+  </div>
+
+  <!-- مۆداڵی پرسیار -->
+  <div id="questionModal" class="modal-bg modal-full">
+    <div class="modal-box">
+      <div class="header">
+        <button class="chip-btn" onclick="closeModal('questionModal')">داخستن</button>
+        <div id="qModalTitle" class="header-title">پرسیاری نوێ</div>
+        <div style="width:54px"></div>
+      </div>
+      <div class="content">
+        <label class="label">دەقی پرسیار:</label>
+        <textarea id="qText" class="textarea" placeholder="پرسیارەکە لێرە بنووسە..."></textarea>
+
+        <label class="label">هەڵبژاردەکان (دەست بنێ لە بازنەی وەڵامە ڕاستەکە):</label>
+        <div id="qOptionsWrap"></div>
+
+        <label class="label" style="margin-top:8px">ڕوونکردنەوەی هەڵە (ئارەزوومەندانە):</label>
+        <textarea id="qExplanation" class="textarea" placeholder="بۆچی وەڵامەکانی تر هەڵەن..."></textarea>
+
+        <button class="btn-save" onclick="saveQuestion()">پاشەکەوتکردنی پرسیار</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مۆداڵی JSON Editor -->
+  <div id="jsonModal" class="modal-bg modal-full">
+    <div class="modal-box">
+      <div class="header">
+        <button class="chip-btn" onclick="closeModal('jsonModal')">داخستن</button>
+        <div class="header-title">JSON Editor</div>
+        <button class="chip-btn chip-json" onclick="copyJson()">کۆپی</button>
+      </div>
+      <div class="content">
+        <label class="label">لینکی GitHub Raw JSON:</label>
+        <div class="row-2" style="margin-bottom:14px">
+          <input id="githubUrlInput" class="input" style="direction:ltr; text-align:left; flex:3" />
+          <button class="chip-btn chip-sync" style="flex:1" onclick="loadFromGithub()">هێنان</button>
+        </div>
+
+        <label class="label">دەستکاریکردنی ڕاستەوخۆی JSON:</label>
+        <textarea id="rawJsonArea" class="json-area" spellcheck="false"></textarea>
+        <button class="btn-save" onclick="applyRawJson()">پاشەکەوتکردنی گۆڕانکارییەکان</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_GITHUB_URL = 'https://raw.githubusercontent.com/rebin-coder/biology-quiz/refs/heads/main/data.json';
+    const OPTION_LABELS = ['أ', 'ب', 'ج', 'د'];
+    const COLOR_PRESETS = [
+      { accent: '#22c55e', iconBg: 'rgba(34, 197, 94, 0.16)', borderColor: 'rgba(34, 197, 94, 0.35)' },
+      { accent: '#f43f5e', iconBg: 'rgba(244, 63, 94, 0.16)', borderColor: 'rgba(244, 63, 94, 0.35)' },
+      { accent: '#3b82f6', iconBg: 'rgba(59, 130, 246, 0.16)', borderColor: 'rgba(59, 130, 246, 0.35)' },
+      { accent: '#c084fc', iconBg: 'rgba(192, 132, 252, 0.16)', borderColor: 'rgba(192, 132, 252, 0.35)' },
+      { accent: '#818cf8', iconBg: 'rgba(129, 140, 248, 0.16)', borderColor: 'rgba(129, 140, 248, 0.35)' },
+    ];
+
+    let data = [];
+    let selectedChapterId = null;
+    let selectedSectionId = null;
+    let selectedColorIdx = 0;
+    let editingQIdx = null;
+    let qCorrectIdx = 0;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function getChapter() { return data.find((c) => c.id === selectedChapterId); }
+    function getSection() {
+      const ch = getChapter();
+      return ch ? (ch.sections || []).find((s) => s.id === selectedSectionId) : null;
+    }
+
+    async function loadFromGithub() {
+      const url = (document.getElementById('githubUrlInput')?.value || DEFAULT_GITHUB_URL).trim();
+      try {
+        const res = await fetch(url + '?t=' + Date.now());
+        if (!res.ok) throw new Error('نەتوانرا فایلەکە بهێنرێت');
+        const json = await res.json();
+        if (!Array.isArray(json)) throw new Error('فایلەکە دەبێت لیست بێت [ ... ]');
+        data = json;
+        document.getElementById('rawJsonArea').value = JSON.stringify(data, null, 2);
+        render();
+        showToast('داتاکان لە GitHub هێنران ✓');
+      } catch (e) {
+        alert('هەڵە: ' + e.message);
+      }
+    }
+
+    function openJsonEditor() {
+      document.getElementById('githubUrlInput').value = DEFAULT_GITHUB_URL;
+      document.getElementById('rawJsonArea').value = JSON.stringify(data, null, 2);
+      openModal('jsonModal');
+    }
+
+    function applyRawJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('rawJsonArea').value);
+        if (!Array.isArray(parsed)) throw new Error('دەبێت JSONـەکە بە [ دەست پێبکات');
+        data = parsed;
+        closeModal('jsonModal');
+        render();
+        showToast('JSON نوێکرایەوە ✓');
+      } catch (e) {
+        alert('هەڵەی سینتاکسی JSON:\n' + e.message);
+      }
+    }
+
+    async function copyJson() {
+      const text = JSON.stringify(data, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('کۆدی JSON کۆپی کرا ✓');
+      } catch {
+        const area = document.getElementById('rawJsonArea');
+        area.value = text;
+        area.select();
+        document.execCommand('copy');
+        showToast('کۆدی JSON کۆپی کرا ✓');
+      }
+    }
+
+    function openChapterModal() {
+      document.getElementById('chTitle').value = '';
+      document.getElementById('chSubtitle').value = '';
+      document.getElementById('chIcon').value = '🧬';
+      selectedColorIdx = 0;
+      renderColorDots();
+      openModal('chapterModal');
+    }
+
+    function renderColorDots() {
+      document.getElementById('colorDots').innerHTML = COLOR_PRESETS.map((c, idx) =>
+        `<div class="color-dot ${idx === selectedColorIdx ? 'active' : ''}" style="background:${c.accent}" onclick="selectedColorIdx=${idx};renderColorDots()"></div>`
+      ).join('');
+    }
+
+    function saveChapter() {
+      const title = document.getElementById('chTitle').value.trim();
+      if (!title) return alert('ناوی بەند بنووسە');
+      const color = COLOR_PRESETS[selectedColorIdx];
+      data.push({
+        id: 'chapter-' + Date.now(),
+        title,
+        subtitle: document.getElementById('chSubtitle').value.trim(),
+        accent: color.accent,
+        iconBg: color.iconBg,
+        borderColor: color.borderColor,
+        icon: document.getElementById('chIcon').value.trim() || '🧬',
+        sections: [],
+      });
+      closeModal('chapterModal');
+      render();
+      showToast('بەندەکە زیاد کرا');
+    }
+
+    function deleteChapter(id) {
+      if (!confirm('دڵنیایت دەتەوێت ئەم بەندە بسڕیتەوە؟')) return;
+      data = data.filter((c) => c.id !== id);
+      render();
+    }
+
+    function openSectionModal() {
+      document.getElementById('secTitle').value = '';
+      openModal('sectionModal');
+    }
+
+    function saveSection() {
+      const title = document.getElementById('secTitle').value.trim();
+      if (!title) return alert('ناوی کەرت بنووسە');
+      const ch = getChapter();
+      ch.sections = ch.sections || [];
+      ch.sections.push({ id: 'sec-' + Date.now(), title, questions: [] });
+      closeModal('sectionModal');
+      render();
+      showToast('کەرتەکە زیاد کرا');
+    }
+
+    function deleteSection(secId) {
+      if (!confirm('دڵنیایت دەتەوێت ئەم کەرتە بسڕیتەوە؟')) return;
+      const ch = getChapter();
+      ch.sections = (ch.sections || []).filter((s) => s.id !== secId);
+      render();
+    }
+
+    function openQuestionModal(idx = null) {
+      editingQIdx = idx;
+      const sec = getSection();
+      const existing = idx !== null ? sec.questions[idx] : null;
+      document.getElementById('qModalTitle').textContent = existing ? 'دەستکاریکردنی پرسیار' : 'پرسیاری نوێ';
+      document.getElementById('qText').value = existing ? existing.question : '';
+      document.getElementById('qExplanation').value = existing ? (existing.explanation || '') : '';
+      qCorrectIdx = existing ? existing.correctIndex : 0;
+      const opts = existing ? existing.options : ['', '', '', ''];
+      renderOptionInputs(opts);
+      openModal('questionModal');
+    }
+
+    function renderOptionInputs(opts) {
+      document.getElementById('qOptionsWrap').innerHTML = [0, 1, 2, 3].map((i) => `
+        <div class="opt-row">
+          <button type="button" class="correct-btn ${qCorrectIdx === i ? 'active' : ''}" onclick="setCorrect(${i})">${qCorrectIdx === i ? '✓' : OPTION_LABELS[i]}</button>
+          <input id="qOpt${i}" class="input" placeholder="هەڵبژاردەی ${OPTION_LABELS[i]}" value="${escapeHtml(opts[i] || '')}" />
+        </div>`).join('');
+    }
+
+    function setCorrect(i) {
+      const currentOpts = [0, 1, 2, 3].map((k) => document.getElementById('qOpt' + k).value);
+      qCorrectIdx = i;
+      renderOptionInputs(currentOpts);
+    }
+
+    function saveQuestion() {
+      const question = document.getElementById('qText').value.trim();
+      const options = [0, 1, 2, 3].map((i) => document.getElementById('qOpt' + i).value.trim());
+      const explanation = document.getElementById('qExplanation').value.trim();
+      if (!question || options.some((o) => !o)) {
+        return alert('دەقی پرسیار و هەموو ٤ هەڵبژاردەکە پڕ بکەرەوە');
+      }
+      const sec = getSection();
+      sec.questions = sec.questions || [];
+      const obj = { question, options, correctIndex: qCorrectIdx, explanation };
+      if (editingQIdx !== null) sec.questions[editingQIdx] = obj;
+      else sec.questions.push(obj);
+      closeModal('questionModal');
+      render();
+      showToast('پرسیارەکە پاشەکەوت کرا ✓');
+    }
+
+    function deleteQuestion(idx) {
+      if (!confirm('دڵنیایت دەتەوێت ئەم پرسیارە بسڕیتەوە؟')) return;
+      getSection().questions.splice(idx, 1);
+      render();
+    }
+
+    function goBack() {
+      if (selectedSectionId) selectedSectionId = null;
+      else selectedChapterId = null;
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      const ch = getChapter();
+      const sec = getSection();
+
+      const title = sec ? sec.title : ch ? ch.title : 'ئەدمینی زیندەوەرزانی';
+      const rightBtn = ch
+        ? `<button class="chip-btn" onclick="goBack()">گەڕانەوە ›</button>`
+        : `<button class="chip-btn chip-sync" onclick="loadFromGithub()">نوێکردنەوە ↻</button>`;
+
+      let body = '';
+
+      if (!ch) {
+        const list = data.map((c) => {
+          const sCount = (c.sections || []).length;
+          const qCount = (c.sections || []).reduce((sum, s) => sum + (s.questions || []).length, 0);
+          return `
+            <div class="card" style="border-color:${c.borderColor || 'rgba(255,255,255,0.1)'}">
+              <div class="icon-circle" style="background:${c.iconBg || 'rgba(34,197,94,0.16)'}">${c.icon || '🧬'}</div>
+              <div class="card-body" onclick="selectedChapterId='${escapeHtml(c.id)}';render()">
+                <div class="card-title">${escapeHtml(c.title)}</div>
+                <div class="card-sub">${sCount} کەرت • ${qCount} پرسیار</div>
+              </div>
+              <button class="icon-del" onclick="deleteChapter('${escapeHtml(c.id)}')">سڕینەوە</button>
+            </div>`;
+        }).join('');
+        body = `<button class="add-btn" onclick="openChapterModal()">+ زیادکردنی بەندی نوێ</button>${list || '<div class="empty">هیچ بەندێک نییە</div>'}`;
+      } else if (!sec) {
+        const list = (ch.sections || []).map((s) => `
+          <div class="card" style="border-color:${ch.borderColor || 'rgba(255,255,255,0.1)'}">
+            <div class="card-body" onclick="selectedSectionId='${escapeHtml(s.id)}';render()">
+              <div class="card-title">${escapeHtml(s.title)}</div>
+              <div class="card-sub">${(s.questions || []).length} پرسیار</div>
+            </div>
+            <button class="icon-del" onclick="deleteSection('${escapeHtml(s.id)}')">سڕینەوە</button>
+          </div>`).join('');
+        body = `<button class="add-btn" onclick="openSectionModal()">+ زیادکردنی کەرتی نوێ</button>${list || '<div class="empty">هیچ کەرتێک نییە</div>'}`;
+      } else {
+        const list = (sec.questions || []).map((q, idx) => `
+          <div class="q-card">
+            <div class="q-top">
+              <span class="q-num">پرسیار ${idx + 1}</span>
+              <div style="display:flex; gap:6px">
+                <button class="icon-edit" onclick="openQuestionModal(${idx})">دەستکاری</button>
+                <button class="icon-del" onclick="deleteQuestion(${idx})">سڕینەوە</button>
+              </div>
+            </div>
+            <div class="q-text">${escapeHtml(q.question)}</div>
+            <div class="q-ans">✓ ${OPTION_LABELS[q.correctIndex]}) ${escapeHtml(q.options[q.correctIndex])}</div>
+          </div>`).join('');
+        body = `<button class="add-btn" onclick="openQuestionModal(null)">+ زیادکردنی پرسیاری نوێ</button>${list || '<div class="empty">هیچ پرسیارێک نییە</div>'}`;
+      }
+
+      app.innerHTML = `
+        <div class="header">
+          <button class="chip-btn chip-json" onclick="openJsonEditor()">{ } JSON</button>
+          <div class="header-title">${escapeHtml(title)}</div>
+          ${rightBtn}
+        </div>
+        <div class="content">${body}</div>`;
+    }
+
+    render();
+    loadFromGithub();
+  </script>
+</body>
+</html>
