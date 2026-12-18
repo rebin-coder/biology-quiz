@@ -66,7 +66,6 @@
     .chip-push { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.45); color: #c084fc; }
     .chip-undo { background: rgba(234,179,8,0.14); border-color: rgba(234,179,8,0.4); color: #facc15; }
 
-    /* خاڵی سووری گۆڕانکاریی پاشەکەوتنەکراو */
     .unsaved-dot {
       position: absolute;
       top: -4px;
@@ -82,7 +81,6 @@
 
     .content { padding: 14px; padding-bottom: 50px; flex: 1; }
 
-    /* داشبۆردی ئامارەکان */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -217,7 +215,6 @@
 
     .empty { text-align: center; color: #6b7280; padding: 34px 16px; font-size: 14px; }
 
-    /* پێشبینینی وێنە */
     .img-preview-box {
       display: none;
       margin-bottom: 12px;
@@ -230,7 +227,6 @@
     .img-preview-box img { max-width: 100%; max-height: 180px; border-radius: 8px; object-fit: contain; }
     .img-err { color: #f87171; font-size: 12px; display: none; margin-top: 4px; }
 
-    /* ڕیزی لینکی وێنە بە چاککردنی LTR */
     .url-row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 8px; direction: ltr; }
     .url-row .input {
       margin-bottom: 0;
@@ -262,7 +258,6 @@
       margin-bottom: 10px;
     }
 
-    /* ستایلی پێشبینینی خوێندکار (Live Preview) */
     .preview-qbox {
       background: #0f1014;
       padding: 18px;
@@ -288,7 +283,6 @@
     }
     .preview-opt.correct .preview-badge { background: #22c55e; color: #050507; }
 
-    /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -481,23 +475,49 @@
     </div>
   </div>
 
-  <!-- مۆداڵی هاوردەکردنی بەکۆمەڵ (Bulk Import) -->
+  <!-- مۆداڵی هاوردەکردنی بەکۆمەڵ (Bulk Import) - پێشکەوتوو -->
   <div id="bulkModal" class="modal-bg modal-full">
     <div class="modal-box">
       <div class="header">
         <button class="chip-btn" onclick="closeModal('bulkModal')">داخستن</button>
         <div class="header-title">هاوردەکردنی بەکۆمەڵ</div>
-        <div style="width:54px"></div>
+        <button class="chip-btn chip-json" onclick="copyAiPrompt()">پرۆمپتی AI</button>
       </div>
       <div class="content">
         <div class="hint">
-          هەر پرسیارێک لە دێڕێکدا بنووسە و بە هێمای <b>|</b> جیایان بکەرەوە:<br>
+          هەر پرسیارێک لە دێڕێکدا بە <b>|</b> یان <b>Tab</b> جیا بکەرەوە (وێنە ئارەزوومەندانەیە):<br>
           <span style="direction:ltr; display:inline-block; color:#4ade80; font-size:11px; margin-top:4px">
-            دەقی پرسیار | أ | ب | ج | د | ژمارەی ڕاست (1-4) | ڕوونکردنەوە
+            پرسیار | أ | ب | ج | د | 1-4 | ڕوونکردنەوە | لینکی وێنە
           </span>
         </div>
-        <textarea id="bulkInput" class="textarea" style="min-height:220px" placeholder="نموونە:&#10;دڵ چەند ژووری هەیە؟ | ٢ | ٣ | ٤ | ٥ | 3 | دڵی مرۆڤ لە ٤ ژوور پێکدێت."></textarea>
-        <button class="btn-save" onclick="applyBulkImport()">هاوردەکردنی هەموو پرسیارەکان</button>
+
+        <div class="row-2" style="margin-bottom:10px">
+          <div>
+            <label class="label">بۆ بەندی:</label>
+            <select id="bulkChapterSelect" class="select" style="margin-bottom:0" onchange="populateBulkSections()"></select>
+          </div>
+          <div>
+            <label class="label">بۆ کەرتی:</label>
+            <select id="bulkSectionSelect" class="select" style="margin-bottom:0"></select>
+          </div>
+        </div>
+
+        <div class="row-2" style="margin-bottom:10px">
+          <input id="bulkFileInput" type="file" accept=".txt,.csv,text/plain,text/csv" style="display:none" onchange="handleBulkFile(event)" />
+          <button type="button" class="chip-btn chip-sync" style="padding:10px" onclick="document.getElementById('bulkFileInput').click()">📂 هاوردەکردن لە فایلەوە</button>
+          <button type="button" class="chip-btn" style="padding:10px; color:#facc15; border-color:rgba(234,179,8,0.4)" onclick="previewBulkImport()">🔍 پشکنین و پێشبینین</button>
+        </div>
+
+        <textarea id="bulkInput" class="textarea" style="min-height:170px" placeholder="نموونە:&#10;دڵ چەند ژووری هەیە؟ | ٢ | ٣ | ٤ | ٥ | 3 | دڵی مرۆڤ لە ٤ ژوور پێکدێت."></textarea>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#d1d5db; margin-bottom:12px; cursor:pointer">
+          <input id="bulkSkipDup" type="checkbox" checked style="width:18px; height:18px; accent-color:#22c55e" />
+          فەرامۆشکردنی پرسیارە دووبارەکان (Skip Duplicates)
+        </label>
+
+        <div id="bulkPreviewWrap" style="display:none; margin-bottom:12px; max-height:220px; overflow-y:auto; background:#090a0d; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px"></div>
+
+        <button class="btn-save" onclick="applyBulkImport()">هاوردەکردنی پرسیارە دروستەکان</button>
       </div>
     </div>
   </div>
@@ -572,8 +592,8 @@
     ];
 
     let data = [];
-    let historyStack = []; // بۆ Undo
-    let hasUnsavedChanges = false; // بۆ Unsaved Badge
+    let historyStack = [];
+    let hasUnsavedChanges = false;
 
     let selectedChapterId = null;
     let selectedSectionId = null;
@@ -734,30 +754,179 @@
       });
     }
 
-    // هاوردەکردنی بەکۆمەڵ (Bulk Import)
-    function applyBulkImport() {
+    // هاوردەکردنی بەکۆمەڵ (Bulk Import) - پێشکەوتوو
+    function normalizeDigits(str) {
+      return String(str || '')
+        .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    }
+
+    function openBulkModal() {
+      const chSel = document.getElementById('bulkChapterSelect');
+      chSel.innerHTML = data.map((c) =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === selectedChapterId ? 'selected' : ''}>${escapeHtml(c.title)}</option>`
+      ).join('');
+      populateBulkSections();
+      document.getElementById('bulkPreviewWrap').style.display = 'none';
+      openModal('bulkModal');
+    }
+
+    function populateBulkSections() {
+      const chId = document.getElementById('bulkChapterSelect').value;
+      const ch = data.find((c) => c.id === chId);
+      const secs = (ch && ch.sections) || [];
+      document.getElementById('bulkSectionSelect').innerHTML = secs.length
+        ? secs.map((s) =>
+            `<option value="${escapeHtml(s.id)}" ${s.id === selectedSectionId ? 'selected' : ''}>${escapeHtml(s.title)}</option>`
+          ).join('')
+        : '<option value="">(هیچ کەرتێک نییە)</option>';
+    }
+
+    function copyAiPrompt() {
+      const promptText = `تکایە ئەم دەقە/بابەتەی خوارەوە بگۆڕە بۆ پرسیاری هەڵبژاردنی فرە-وەڵام بە زمانی کوردی سۆرانی.
+
+دەبێت ئەنجامەکە تەنها بەم فۆرماتە ڕێکە بێت، هەر پرسیارێک لە یەک دێڕدا و بە هێمای (|) لێک جیا بکرێنەوە، بەبێ هیچ پێشەکی و کۆتایی و ژمارەدانانێک لە سەرەتای دێڕەکان:
+
+دەقی پرسیار | هەڵبژاردەی یەکەم | هەڵبژاردەی دووەم | هەڵبژاردەی سێیەم | هەڵبژاردەی چوارەم | ژمارەی وەڵامی ڕاست (1 بۆ 4) | ڕوونکردنەوەیەکی کورت | لینکی وێنە (ئارەزوومەندانە)
+
+مەرجەکان:
+1. پیتەکانی (أ، ب، ج، د) لە پێش هەڵبژاردەکان مەنووسە.
+2. ژمارەی وەڵامی ڕاست تەنها بە ژمارەی ئینگلیزی بێت (1 یان 2 یان 3 یان 4).
+3. هەموو ئەنجامەکە لە ناو Code Blockـێکدا دابنێ.
+4. هیچ هێمای (|)ی زیادە لە ناو پرسیار یان ڕوونکردنەوەدا بەکارمەهێنە.`;
+
+      navigator.clipboard.writeText(promptText).then(
+        () => showToast('پرۆمپتی AI کۆپی کرا ✓'),
+        () => alert('نەتوانرا کۆپی بکرێت')
+      );
+    }
+
+    function handleBulkFile(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('bulkInput').value = reader.result || '';
+        showToast('فایلەکە خوێندرایەوە ✓');
+        previewBulkImport();
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function parseBulkLines() {
       const raw = document.getElementById('bulkInput').value.trim();
-      if (!raw) return alert('هیچ دەقێک نەنووسراوە');
-      const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
-      const added = [];
-      for (const line of lines) {
-        const parts = line.split('|').map((p) => p.trim());
-        if (parts.length < 6) continue;
+      const skipDup = document.getElementById('bulkSkipDup').checked;
+      const targetChId = document.getElementById('bulkChapterSelect').value;
+      const targetSecId = document.getElementById('bulkSectionSelect').value;
+      const targetCh = data.find((c) => c.id === targetChId);
+      const targetSec = targetCh ? (targetCh.sections || []).find((s) => s.id === targetSecId) : null;
+
+      const existingSet = new Set(
+        ((targetSec && targetSec.questions) || []).map((q) => (q.question || '').trim().toLowerCase())
+      );
+
+      if (!raw) return { valid: [], errors: [], duplicates: [], targetSec };
+
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const valid = [];
+      const errors = [];
+      const duplicates = [];
+
+      lines.forEach((line, i) => {
+        const sep = line.includes('|') ? '|' : (line.includes('\t') ? '\t' : '|');
+        const parts = line.split(sep).map((p) => p.trim());
+
+        if (parts.length < 6) {
+          errors.push({ lineNo: i + 1, text: line, reason: 'بەشەکانی کەمترن لە ٦ دانە' });
+          return;
+        }
         const question = parts[0];
         const options = [parts[1], parts[2], parts[3], parts[4]];
-        const correctIdx = Math.min(3, Math.max(0, (parseInt(parts[5], 10) || 1) - 1));
-        const explanation = parts[6] || '';
-        added.push({ question, options, correctIndex: correctIdx, explanation });
+        const numVal = parseInt(normalizeDigits(parts[5]), 10);
+
+        if (!question || options.some((o) => !o)) {
+          errors.push({ lineNo: i + 1, text: line, reason: 'پرسیار یان هەڵبژاردەیەک بەتاڵە' });
+          return;
+        }
+        if (isNaN(numVal) || numVal < 1 || numVal > 4) {
+          errors.push({ lineNo: i + 1, text: line, reason: 'ژمارەی وەڵامی ڕاست دەبێت 1 بۆ 4 بێت' });
+          return;
+        }
+
+        const qKey = question.toLowerCase();
+        if (skipDup && existingSet.has(qKey)) {
+          duplicates.push({ lineNo: i + 1, question });
+          return;
+        }
+        existingSet.add(qKey);
+
+        const obj = {
+          question,
+          options,
+          correctIndex: numVal - 1,
+          explanation: parts[6] || '',
+        };
+        if (parts[7]) obj.image = parts[7];
+        valid.push(obj);
+      });
+
+      return { valid, errors, duplicates, targetSec };
+    }
+
+    function previewBulkImport() {
+      const wrap = document.getElementById('bulkPreviewWrap');
+      const { valid, errors, duplicates } = parseBulkLines();
+      wrap.style.display = 'block';
+
+      if (valid.length === 0 && errors.length === 0 && duplicates.length === 0) {
+        wrap.innerHTML = '<div style="color:#9ca3af; font-size:13px; text-align:center">هیچ دەقێک نەنووسراوە</div>';
+        return;
       }
-      if (added.length === 0) return alert('هیچ دێڕێکی دروست نەدۆزرایەوە. دڵنیابە بە | جیاکراونەتەوە.');
+
+      let html = `<div style="font-size:13px; font-weight:700; margin-bottom:8px; display:flex; gap:10px; flex-wrap:wrap">
+        <span style="color:#4ade80">✓ دروست: ${valid.length}</span>
+        <span style="color:#facc15">↻ دووبارە: ${duplicates.length}</span>
+        <span style="color:#f87171">✕ هەڵە: ${errors.length}</span>
+      </div>`;
+
+      errors.forEach((e) => {
+        html += `<div style="font-size:12px; color:#f87171; padding:6px; border-top:1px solid rgba(255,255,255,0.06)">
+          دێڕی ${e.lineNo}: ${escapeHtml(e.reason)}
+        </div>`;
+      });
+      duplicates.forEach((d) => {
+        html += `<div style="font-size:12px; color:#facc15; padding:6px; border-top:1px solid rgba(255,255,255,0.06)">
+          دێڕی ${d.lineNo} (دووبارە): ${escapeHtml(d.question)}
+        </div>`;
+      });
+      valid.slice(0, 5).forEach((v, idx) => {
+        html += `<div style="font-size:12px; color:#d1d5db; padding:6px; border-top:1px solid rgba(255,255,255,0.06)">
+          ${idx + 1}. ${escapeHtml(v.question)} ${v.image ? '🖼' : ''}
+        </div>`;
+      });
+      if (valid.length > 5) {
+        html += `<div style="font-size:11px; color:#9ca3af; padding-top:4px">... و ${valid.length - 5} پرسیاری تری دروست</div>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function applyBulkImport() {
+      const { valid, targetSec, duplicates } = parseBulkLines();
+      if (!targetSec) return alert('تکایە کەرتێکی مەبەست هەڵبژێرە');
+      if (valid.length === 0) return alert('هیچ پرسیارێکی دروستی نوێ نەدۆزرایەوە.');
+
       pushHistory();
-      const sec = getSection();
-      sec.questions = sec.questions || [];
-      sec.questions.push(...added);
+      targetSec.questions = targetSec.questions || [];
+      targetSec.questions.push(...valid);
+
       document.getElementById('bulkInput').value = '';
+      document.getElementById('bulkPreviewWrap').style.display = 'none';
       closeModal('bulkModal');
       render();
-      showToast(`${added.length} پرسیار زیاد کرا ✓`);
+
+      const dupMsg = duplicates.length ? ` (${duplicates.length} دووبارە فەرامۆش کرا)` : '';
+      showToast(`${valid.length} پرسیار زیاد کرا${dupMsg} ✓`);
     }
 
     async function loadFromGithub() {
@@ -1152,7 +1321,7 @@
         const controls = `
           <div class="row-2">
             <button class="add-btn" onclick="openQuestionModal(null)">+ پرسیاری نوێ</button>
-            <button class="add-btn btn-bulk" onclick="openModal('bulkModal')">📥 هاوردەکردنی بەکۆمەڵ</button>
+            <button class="add-btn btn-bulk" onclick="openBulkModal()">📥 هاوردەکردنی بەکۆمەڵ</button>
           </div>
           <input class="search-box" placeholder="🔍 گەڕان لە پرسیارەکان..." value="${escapeHtml(searchQuery)}" oninput="searchQuery=this.value;render()" />
           <div class="filter-row">
