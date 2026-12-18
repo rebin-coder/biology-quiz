@@ -33,6 +33,18 @@
             ],
             "correctIndex": 1,
             "explanation": "ئەمایڵەیزی لیک لە دەمدا نیشاستە دەگۆڕێت بۆ شەکری سادەتر."
+          },
+          {
+            "question": "تاقی کردنەوە",
+            "options": [
+              "سژ",
+              "هفده",
+              "هههررژ",
+              "رئژ"
+            ],
+            "correctIndex": 0,
+            "explanation": "ژدژەەژەژژسسئ",
+            "image": "https://raw.githubusercontent.com/rebin-coder/biology-quiz/main/images/img-1797613481095.jpeg"
           }
         ]
       },
