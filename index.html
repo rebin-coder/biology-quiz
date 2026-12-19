@@ -383,9 +383,71 @@
 
     .footer { text-align: center; padding: 20px 10px 8px; font-size: 12px; color: var(--text-muted); }
     .loading { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 15px; }
+
+    /* شاشەی ناچارکردنی Add to Home Screen */
+    .pwa-gate {
+      position: fixed;
+      inset: 0;
+      background: #050507;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .pwa-gate.show { display: flex; }
+    .pwa-gate-card {
+      background: #0f1014;
+      border: 1px solid rgba(34,197,94,0.35);
+      border-radius: 22px;
+      padding: 28px 20px;
+      max-width: 360px;
+      width: 100%;
+    }
+    .pwa-gate-icon { font-size: 48px; margin-bottom: 12px; }
+    .pwa-gate-title { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .pwa-gate-sub { font-size: 13px; color: #9ca3af; line-height: 1.7; margin-bottom: 18px; }
+    .pwa-step {
+      background: #16171f;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #e5e7eb;
+      margin-bottom: 8px;
+      text-align: right;
+      font-weight: 600;
+    }
+    .pwa-step b { color: #4ade80; }
+    .pwa-arrow {
+      font-size: 26px;
+      color: #4ade80;
+      margin-top: 14px;
+      animation: bounce 1.2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
   </style>
 </head>
 <body>
+  <div id="pwaGate" class="pwa-gate">
+    <div class="pwa-gate-card">
+      <div class="pwa-gate-icon">📲</div>
+      <div class="pwa-gate-title">ئەپەکە دابمەزرێنە</div>
+      <div class="pwa-gate-sub">
+        بۆ ئەوەی وەک ئەپێکی ڕەسەن و بێ شریتی براوزەر بەکاریبهێنیت، تکایە بیخەرە سەر شاشەی سەرەکی مۆبایلەکەت:
+      </div>
+      <div class="pwa-step">١. دەست بنێ لە دوگمەی <b>Share</b> (لە خوارەوە)</div>
+      <div class="pwa-step">٢. هەڵبژێرە <b>Add to Home Screen</b></div>
+      <div class="pwa-step">٣. دەست بنێ لە <b>Add</b> و لەوێوە بیکەرەوە</div>
+      <div class="pwa-arrow">↓</div>
+    </div>
+  </div>
+
   <div id="app" class="app"><div class="loading">خەریکی بارکردنی پرسیارەکانە...</div></div>
 
   <!-- مۆداڵی ڕێکخستنی تاقیکردنەوە -->
@@ -425,20 +487,19 @@
     let currentSection = null;
     let quizQuestions = [];
     let quizTitle = '';
-    let isExamSim = false; // تاقیکردنەوەی هاوشێوەی وەزاری
+    let isExamSim = false;
     let qIdx = 0;
     let score = 0;
-    let answersMap = {}; // { idx: { chosen, correct } }
+    let answersMap = {};
     let lifelinesLeft = 3;
-    let eliminatedOpts = {}; // { qIdx: [optIdx1, optIdx2] }
+    let eliminatedOpts = {};
     let timerSec = 0;
     let timerHandle = null;
     let flashFlipped = false;
 
-    // ڕێکخستنی Setup Modal
     let setupSecObj = null;
     let setupCount = 'all';
-    let setupMode = 'order'; // order | random | unanswered
+    let setupMode = 'order';
     let setupTimer = false;
 
     const defaultState = {
@@ -460,6 +521,15 @@
     let state = loadState();
     applyTheme();
 
+    function checkStandalone() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (!isStandalone) {
+        document.getElementById('pwaGate').classList.add('show');
+        return false;
+      }
+      return true;
+    }
+
     function loadState() {
       try { return { ...defaultState, ...JSON.parse(localStorage.getItem(LS_KEY) || '{}') }; }
       catch { return { ...defaultState }; }
@@ -474,7 +544,6 @@
     function toggleSound() { state.sound = !state.sound; saveState(); render(); }
     function changeFontSize(delta) { state.fontSize = Math.min(24, Math.max(14, (state.fontSize || 18) + delta)); saveState(); render(); }
 
-    // دەنگ و لەرینەوەی سووک
     function playFeedback(type) {
       if (navigator.vibrate) {
         try { navigator.vibrate(type === 'correct' ? 35 : [40, 40, 40]); } catch {}
@@ -585,7 +654,7 @@
     }
 
     function persistQuizSession() {
-      if (isExamSim) return; // تاقیکردنەوەی وەزاری بە یەکجارە
+      if (isExamSim) return;
       state.savedQuiz = {
         quizTitle, chId: currentChapter ? currentChapter.id : null,
         secId: currentSection ? currentSection.id : null,
@@ -1088,6 +1157,7 @@
     }
 
     async function init() {
+      if (!checkStandalone()) return;
       updateStreak();
       try {
         const res = await fetch(DATA_URL + '?t=' + Date.now());
